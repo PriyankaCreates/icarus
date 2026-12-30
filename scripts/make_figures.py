@@ -12,6 +12,7 @@ import pandas as pd
 from _common import ROOT
 
 RES, FIG = ROOT / "results", ROOT / "figures"
+NOTES = True  # panel titles and in-chart notes; the paper build turns them off and uses captions
 BLUE, ORANGE, AQUA, YELLOW = "#257de0", "#f47230", "#00b894", "#f2a600"
 INK, INK2, GRID = "#191919", "#666666", "#e6e6e6"
 plt.rcParams.update({"font.size": 10, "axes.edgecolor": GRID, "axes.labelcolor": INK2,
@@ -41,9 +42,10 @@ def timeline(d, ev, preds, start, end, fname, title):
     a2.fill_between(p.index, 0, p["gbm_24"], color=YELLOW, alpha=0.35, lw=0)
     a2.plot(p.index, p["gbm_24"], color=YELLOW, lw=1.4)
     a2.set_ylim(0, 1); a2.set_ylabel("Chance of a storm\nstarting in 24 h")
-    a1.set_title(title, loc="left", color=INK, fontsize=11)
-    a2.text(1.0, -0.32, "Orange lines: storm onsets from the CLEAR list. Gaps in the forecast: storm already in progress.",
-            transform=a2.transAxes, ha="right", fontsize=8, color=INK2)
+    if NOTES:
+        a1.set_title(title, loc="left", color=INK, fontsize=11)
+        a2.text(1.0, -0.32, "Orange lines: storm onsets from the CLEAR list. Gaps in the forecast: storm already in progress.",
+                transform=a2.transAxes, ha="right", fontsize=8, color=INK2)
     fig.savefig(FIG / fname); plt.close(fig)
 
 
@@ -71,7 +73,8 @@ def tradeoff(res, fname, subtitle):
         ax.set_xlim(0, r.x.max() * 1.45); ax.set_ylim(0, 105)
         ax.set_title(f"{h}-hour warnings", loc="left", color=INK, fontsize=11)
     axes[0].set_ylabel("Storms warned at least once beforehand (%)")
-    fig.suptitle(subtitle, x=0.07, ha="left", color=INK2, fontsize=9, y=0.99)
+    if NOTES:
+        fig.suptitle(subtitle, x=0.07, ha="left", color=INK2, fontsize=9, y=0.99)
     fig.savefig(FIG / fname); plt.close(fig)
 
 
@@ -92,7 +95,8 @@ def cycles(per, fname, h=6):
     a1.set_ylim(0, 100); a1.set_ylabel("Storms warned beforehand (%)")
     a2.set_ylabel("False alarms per year")
     fig.legend(*a1.get_legend_handles_labels(), frameon=False, fontsize=9, ncol=3, loc="upper right", bbox_to_anchor=(0.98, 1.04))
-    a1.set_title(f"Each solar cycle held out in turn, {h}-hour warnings", loc="left", color=INK, fontsize=11, pad=14)
+    if NOTES:
+        a1.set_title(f"Each solar cycle held out in turn, {h}-hour warnings", loc="left", color=INK, fontsize=11, pad=14)
     a2.grid(axis="x", visible=False); a1.grid(axis="x", visible=False)
     fig.savefig(FIG / fname); plt.close(fig)
 
@@ -116,9 +120,10 @@ def reliability(preds, base, fname):
             continue
         ax.annotate(f"{n_:,}", (x_, y_), xytext=(5, -10), textcoords="offset points", fontsize=7, color=INK2)
     ax.set_xlabel("Forecast chance (24 h)"); ax.set_ylabel("How often a storm actually started")
-    ax.set_title("Calibration on the 2012-2020 test years", loc="left", color=INK, fontsize=11)
     ax.set_xlim(0, 0.6); ax.set_ylim(0, 0.6)
-    ax.text(0.02, 0.56, "Numbers: forecast hours in each bin", fontsize=8, color=INK2)
+    if NOTES:
+        ax.set_title("Calibration on the 2012-2020 test years", loc="left", color=INK, fontsize=11)
+        ax.text(0.02, 0.56, "Numbers: forecast hours in each bin", fontsize=8, color=INK2)
     fig.savefig(FIG / fname); plt.close(fig)
 
 
@@ -132,8 +137,9 @@ def leakage(leak, fname):
         for xi, v in zip(x, vals):
             ax.text(xi + (j - 0.5) * w, v + 0.02, f"{v:.2f}", ha="center", fontsize=9, color=INK)
     ax.set_xticks(x, labels); ax.set_ylim(0, 1); ax.legend(frameon=False)
-    ax.set_title("Same model, same data: the split changes the score", loc="left", color=INK, fontsize=11)
-    ax.text(0, -0.28, "24-hour forecasts, 1986-2020, out-of-fold scores", transform=ax.transAxes, fontsize=8, color=INK2)
+    if NOTES:
+        ax.set_title("Same model, same data: the split changes the score", loc="left", color=INK, fontsize=11)
+        ax.text(0, -0.28, "24-hour forecasts, 1986-2020, out-of-fold scores", transform=ax.transAxes, fontsize=8, color=INK2)
     fig.savefig(FIG / fname); plt.close(fig)
 
 
@@ -142,7 +148,8 @@ def importance(fname):
     fig, ax = plt.subplots(figsize=(5.6, 3.8))
     ax.barh(imp.index, imp.values * 100, color=BLUE, height=0.7)
     ax.set_xlabel("Share of total split gain (%)")
-    ax.set_title("What the 24-hour model leans on", loc="left", color=INK, fontsize=11)
+    if NOTES:
+        ax.set_title("What the 24-hour model leans on", loc="left", color=INK, fontsize=11)
     ax.grid(axis="y", visible=False)
     fig.savefig(FIG / fname); plt.close(fig)
 
