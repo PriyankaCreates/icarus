@@ -1,0 +1,166 @@
+---
+title: "Forecasting the Onset of Solar Proton Storms from Public GOES Data, Scored on Every Storm in the CLEAR Benchmark"
+author: '`Priyanka Banik\thanks{Code, data pipeline and live forecast: \url{https://github.com/PriyankaCreates/icarus}}\\[2pt] \normalsize Birla Institute of Technology and Science, Pilani`{=latex}'
+author-meta: "Priyanka Banik"
+date: "30 December 2026"
+abstract: |
+  I forecast whether a solar proton storm (>10 MeV protons above 10 pfu at geostationary orbit) will start within the next 6, 12 or 24 hours, using only public GOES proton and X-ray data, and score the forecasts on all 263 storms in the operational event list of NASA CCMC's CLEAR SEP Benchmark Dataset (1986--2025). A calibrated gradient-boosted model is compared with simple threshold rules under two tests. When each of the four solar cycles is held out in turn, the 6-hour model warns 189 of 263 storms (72\%) with 9.3 false alarms a year, against 144 storms and 13.0 false alarms for a rule on rising proton flux. Trained strictly on 1986--2011 and tested on 2012--2025, it warns 60 of 77 storms with 5.3 false alarms a year, against 44 and 12.0. At 24 hours the model has no real advantage over the rule. On the same model and data, a shuffled split of hours roughly doubles the true skill statistic (0.62 against 0.30 for a split blocked in time), which matters because several published models are scored that way. Warnings come a median of about two hours before onset. The model runs daily on NOAA's real-time feed.
+documentclass: article
+fontsize: 11pt
+geometry: margin=1in
+fontfamily: lmodern
+numbersections: true
+colorlinks: true
+linkcolor: black
+urlcolor: black
+citecolor: black
+header-includes:
+  - \makeatletter\def\fps@figure{!htbp}\makeatother
+  - \usepackage{flafter}
+  - \usepackage[font=small,labelfont=bf]{caption}
+  - \setlength{\LTcapwidth}{\textwidth}
+---
+# Question
+
+When the Sun releases a burst of high-energy protons, satellites suffer single-event upsets, astronauts receive extra dose and polar flights are rerouted. NOAA declares a solar radiation storm once the integral flux of protons above 10 MeV at geostationary orbit passes 10 particle flux units (pfu, protons cm$^{-2}$ s$^{-1}$ sr$^{-1}$). Forecasters would like to say, hours ahead, either that a storm is coming or that none is (an "all clear").
+
+A recent review of machine learning for this problem (Kasapis et al., 2026) finds that most models are proofs of concept, that their false alarm ratios sit between roughly 25 and 45\%, and that differences in event lists, forecast windows and train--test splits make them hard to compare. Whitman et al. (2022) give a broader review of SEP models, empirical and physics-based. This note asks a narrow question that can be answered with public data alone: how well can storm onset be forecast from the GOES particle and X-ray record, scored on a public event list, with a test that cannot see the future?
+
+# Data
+
+**Events.** The CLEAR SEP Benchmark Dataset v2.0 (Whitman, 2026), produced by the CLEAR Space Weather Center of Excellence (Zhao, 2023) and NASA JSC and hosted by NASA CCMC, provides an operational SEP event list built from NOAA's integral GOES fluxes. I use the >10 MeV, 10 pfu definition: 263 storms from February 1986 to August 2025. Onsets are the list's start times.
+
+**Protons.** The same dataset provides 5-minute GOES integral proton fluxes (>10, >30 and >100 MeV) for each primary spacecraft from GOES-6 to the real-time GOES-R feed, which I join into one series.
+
+**X-rays.** NOAA NCEI's archive of GOES soft X-ray flux (0.1--0.8 nm), 1986 to 4 March 2020. Fluxes from GOES-15 and earlier are divided by NOAA's scaling factors (0.7 for the long channel and 0.85 for the short) to match the "true flux" that GOES-16 onward and the real-time feed report. The archive used here stops in March 2020, so the two main tests use protons only and the X-ray model is a secondary check.
+
+NOAA stamps 5-minute averages at the start of the interval; every series is re-stamped at the end, so a value is used only once it could have been known.
+
+# Method
+
+**Target.** For every hour $t$ with no storm in progress, the target for horizon $H \in \{6, 12, 24\}$ hours is whether a storm starts in $(t, t+H]$. Hours during a storm are neither forecast nor scored: once protons are above 10 pfu, saying so is not a forecast.
+
+**Features.** Thirty-eight features from data at or before $t$, looking back at most 72 hours so that NOAA's 7-day real-time feed can supply them: the >10, >30 and >100 MeV levels in $\log_{10}$, their rises over 30 minutes, 3 hours and 12 hours, the enhancement of the >10 MeV flux over the day's background, a spectral hardness ratio $\log_{10}(F_{>100}/F_{>10})$; and, where X-rays are used, the X-ray level, its peak over 3 to 72 hours, the ratio of the short to the long channel as a temperature proxy, 24-hour fluence, hours since the last M-class flare and the number of hours with M-class flux. A unit test checks that changing any data after $t$ leaves the features at $t$ unchanged.
+
+**Models.** (i) Climatology: the training-period base rate. (ii) A rising-flux rule: warn when the 3-hour rise in $\log_{10} F_{>10}$ exceeds a threshold. (iii) Where X-rays are used, a big-flare rule (warn when the 3-day X-ray peak exceeds a class) and the union of the two rules. (iv) Logistic regression on standardised features. (v) LightGBM (Ke et al., 2017). The gradient-boosted probabilities are calibrated with isotonic regression (Zadrozny and Elkan, 2002) fitted to out-of-fold predictions from 2-year blocks of the training period, with a 3-day gap on each side of a block. Every threshold, for the rules and for the models, is the one that maximises the Heidke skill score on those out-of-fold predictions. HSS is preferred to the true skill statistic because, with a base rate below 1\%, TSS hardly penalises false alarms (Bloomfield et al., 2012). Nothing about the test years is used to choose anything.
+
+**Scoring.** Hourly scores (TSS, HSS, Brier skill score against climatology) are reported, but the numbers a forecaster acts on are about storms and warnings. A storm is *warned* if any hour in the $H$ hours before its onset was warned. Consecutive warned hours, with gaps of up to 3 hours bridged, form one *warning*, and a warning is *false* if no storm starts within $H$ hours of it. I report storms warned, with 95\% Wilson intervals (Wilson, 1927), and false warnings per year.
+
+**Tests.** (1) Each solar cycle held out in turn: for cycles 22 to 25, train on the other three (with a 3-day gap at each edge) and test on the held-out cycle, so every one of the 263 storms is a test storm once. Training on later cycles to forecast an earlier one is not a real-time forecast, hence (2) strictly past to future: train on 1986--2011 and test on 2012--2025 (77 storms). (3) A secondary test with X-rays: train on 1986--2011, test on 2012 to March 2020 (36 storms).
+
+# Results
+
+## Every storm, each cycle held out
+
+| Horizon | Model | Storms warned | False warnings per year |
+|:-------|:----------------------|-----------------------------:|---------------------:|
+| 6 h | Gradient boosting | 189 of 263 (72\%, 66--77) | 9.3 |
+| 6 h | Rising-flux rule | 144 of 263 (55\%, 49--61) | 13.0 |
+| 6 h | Logistic regression | 115 of 263 (44\%, 38--50) | 7.4 |
+| 12 h | Gradient boosting | 203 of 263 (77\%, 72--82) | 13.5 |
+| 12 h | Rising-flux rule | 177 of 263 (67\%, 61--73) | 20.8 |
+| 24 h | Gradient boosting | 217 of 263 (83\%, 77--87) | 32.6 |
+| 24 h | Rising-flux rule | 205 of 263 (78\%, 73--83) | 30.8 |
+
+: Each solar cycle held out in turn, protons only. Percentages are shares of storms warned with 95\% Wilson intervals.
+
+At 6 hours the model warns 45 more storms than the rule with about 30\% fewer false warnings, and at 12 hours 26 more with 35\% fewer. At 24 hours it warns 12 more storms but raises slightly more false warnings, so there is no real advantage. Cycle 22 (1986--1996) is the hardest for every method (Figure 1): the 6-hour model raises 19.2 false warnings a year there, against 4.5 to 6.7 in cycles 23 to 25.
+
+![Each solar cycle held out in turn, 6-hour warnings. Left: share of storms warned beforehand. Right: false warnings per year. Bars from left to right: rising-flux rule, logistic regression, gradient boosting. Logistic regression raised no false warnings in cycle 25 but warned only 4 of 41 storms.](figures/cycles_6h.pdf){width=100%}
+
+## Strictly past to future
+
+| Horizon | Model | Storms warned | False warnings per year | Median lead (h) |
+|:------|:---------------------|---------------------------:|----------------:|-------------:|
+| 6 h | Gradient boosting | 60 of 77 (78\%, 67--86) | 5.3 | 1.9 |
+| 6 h | Rising-flux rule | 44 of 77 (57\%, 46--68) | 12.0 | 2.1 |
+| 6 h | Logistic regression | 25 of 77 (32\%, 23--44) | 1.6 | 0.9 |
+| 12 h | Gradient boosting | 64 of 77 (83\%, 73--90) | 6.3 | 2.0 |
+| 12 h | Rising-flux rule | 54 of 77 (70\%, 59--79) | 16.1 | 3.0 |
+| 24 h | Gradient boosting | 67 of 77 (87\%, 78--93) | 11.6 | 5.5 |
+| 24 h | Rising-flux rule | 64 of 77 (83\%, 73--90) | 24.0 | 6.6 |
+
+: Trained on 1986--2011, tested on 2012--2025, protons only. The median lead is the time from the first warned hour to onset, over warned storms.
+
+Tested strictly forward in time, the 6-hour model warns 16 more storms than the rule with fewer than half its false warnings (Figure 2). Its hourly probabilities carry skill over climatology, with Brier skill scores of 0.15, 0.11 and 0.07 at 6, 12 and 24 hours. Warnings come late: the median warning is about two hours before onset at 6 and 12 hours. Many storms begin within an hour or two of their flare, and without the flare's position on the Sun the model can rarely warn earlier.
+
+![Storms warned against false warnings per year, trained on 1986--2011 and tested on 2012--2025 (77 storms, protons only). Left: 6-hour warnings. Right: 24-hour warnings. Up and to the left is better.](figures/tradeoff.pdf){width=100%}
+
+Figure 3 shows 1--15 September 2017 for the model with X-ray features (Section 4.3), trained on 1986--2011, so these weeks are outside its training data. Its 24-hour probability rose before the onsets of 5 and 10 September, while the onset of 6 September came during the storm that began on the 5th, when no forecast is issued.
+
+![September 2017. Top: >10 MeV proton flux, with the 10 pfu storm level dashed. Bottom: the model's 24-hour probability that a storm starts. Vertical lines mark storm onsets in the CLEAR list; gaps in the probability are hours with a storm in progress.](figures/sept_2017.pdf){width=100%}
+
+## Adding X-rays
+
+With X-ray features, trained on 1986--2011 and tested on 2012 to March 2020 (36 storms), the 6-hour model warns 27 of 36 storms (75\%, 59--86) with 2.4 false warnings a year, against 22 storms and 9.1 false warnings for the best rule (a big flare or rising protons). On the same years the protons-only model warns 29 storms with 3.7 false warnings a year, so X-rays mainly remove false warnings. The 24-hour probabilities are close to calibrated on these test years (Figure 4). The features the model relies on most are the largest flare of the last 3 days, the current >10 MeV level and its 3-day peak, the number of hours with M-class flux and the X-ray background.
+
+![Calibration of the 24-hour probabilities on 2012 to March 2020. Points are the mean forecast and the observed frequency of storm onset in bins of forecast probability; numbers give the forecast hours in the upper bins. The dashed line is perfect calibration.](figures/reliability_24h.pdf){width=42%}
+
+## Shuffled splits inflate skill
+
+Several published SEP models are evaluated with random $k$-fold splits of hours or samples. Adjacent hours are nearly identical, so a random split places near-copies of each test hour in the training set. With the same model, features and data (1986 to March 2020, with X-rays, 24-hour horizon), only the split differs:
+
+| Split | TSS | HSS | ROC AUC |
+|:--|--:|--:|--:|
+| Random 5-fold over hours | 0.62 | 0.58 | 0.99 |
+| Blocked by 2-year chunks, 3-day gap | 0.30 | 0.29 | 0.89 |
+
+: Out-of-fold scores of the 24-hour model under two splits of the same data.
+
+The shuffled split roughly doubles TSS and HSS (Figure 5). Published scores obtained this way are not comparable with scores from a test that is blocked in time.
+
+![Out-of-fold TSS and HSS of the same 24-hour model under a random 5-fold split of hours and under 2-year blocks with a 3-day gap.](figures/split_leakage.pdf){width=50%}
+
+# Comparison with published models
+
+Kasapis et al. (2026, Table 5) collect the probability of detection (POD, share of storms warned) and false alarm ratio (FAR, share of warnings that were false) reported for published models. These use different event sets, windows and splits, so the comparison is context, not a head-to-head result.
+
+| Model | POD | FAR | Notes |
+|:-------------------------------|-------:|-------:|:----------------------------------------|
+| This note, 6 h, protons | 0.72 | 0.66 | each cycle held out, 263 storms |
+| This note, 6 h, protons | 0.78 | 0.54 | 1986--2011 / 2012--2025, 77 storms |
+| This note, 6 h, with X-rays | 0.75 | 0.43 | 1986--2011 / 2012--2020, 36 storms |
+| UMASEP (Núñez, 2011) | 0.81 | 0.34 | operational, real time |
+| ESPERTA (Laurenza et al., 2009) | 0.88 | 0.32 | |
+| MS-SEP | 0.85 | 0.31 | 5 h window |
+| AA | 0.76 | 0.34 | 24 h window |
+| SEPNET | 0.64 | 0.23 | |
+
+: Event-level scores of this note's 6-hour model and published scores collected by Kasapis et al. (2026).
+
+The model warns storms at a rate close to the published models but with more false alarms than the best operational systems, which use the flare's location on the Sun and radio burst data that are not used here.
+
+# Live forecast
+
+The models, retrained on all hours with X-ray data (1986 to March 2020), are stored as plain JSON (LightGBM's text format and the isotonic map). A scheduled job runs daily on NOAA SWPC's real-time 7-day GOES proton and X-ray feeds and publishes the 6, 12 and 24-hour probabilities, with a 7-day history, at \url{https://priyankacreates.github.io/icarus/}.
+
+# Limits
+
+- **No flare location.** Storms come mostly from flares on the Sun's western hemisphere, which are magnetically connected to Earth. A flare list with locations is likely the largest improvement available.
+- **No coronal mass ejection, radio burst or electron data.**
+- **Late warnings.** The median warning is about two hours before onset at 6 and 12 hours.
+- **X-rays stop in March 2020** in the archive used here, so the X-ray result rests on 36 test storms.
+- **The cycle hold-out trains on the future** for cycles 22 to 24. The strictly forward test, on 77 storms, does not.
+- **No skill at 24 hours** over the rising-flux rule in the larger test.
+
+# References
+
+Bloomfield, D. S., Higgins, P. A., McAteer, R. T. J. and Gallagher, P. T. (2012). Toward reliable benchmarking of solar flare forecasting methods. *The Astrophysical Journal Letters*, 747(2), L41.
+
+Kasapis, S., Hosseinzadeh, P., Whitman, K., Egeland, R., et al. (2026). Review of machine learning models for solar energetic particle prediction. arXiv:2606.19539.
+
+Ke, G., Meng, Q., Finley, T., Wang, T., Chen, W., Ma, W., Ye, Q. and Liu, T.-Y. (2017). LightGBM: a highly efficient gradient boosting decision tree. In *Advances in Neural Information Processing Systems 30*.
+
+Laurenza, M., Cliver, E. W., Hewitt, J., Storini, M., Ling, A. G., Balch, C. C. and Kaiser, M. L. (2009). A technique for short-term warning of solar energetic particle events based on flare location, flare size, and evidence of particle escape. *Space Weather*, 7. doi:10.1029/2007SW000379.
+
+Núñez, M. (2011). Predicting solar energetic proton events (E > 10 MeV). *Space Weather*, 9. doi:10.1029/2010SW000640.
+
+Whitman, K. (2026). Documentation for the CLEAR SEP Benchmark Dataset, version 2.0. NASA Community Coordinated Modeling Center. \url{https://ccmc.gsfc.nasa.gov/swxcoe/clear/benchmark.php}.
+
+Whitman, K., Egeland, R., Richardson, I. G., et al. (2022). Review of solar energetic particle models. *Advances in Space Research*. doi:10.1016/j.asr.2022.08.006.
+
+Wilson, E. B. (1927). Probable inference, the law of succession, and statistical inference. *Journal of the American Statistical Association*, 22(158), 209--212.
+
+Zadrozny, B. and Elkan, C. (2002). Transforming classifier scores into accurate multiclass probability estimates. In *Proceedings of the 8th ACM SIGKDD International Conference on Knowledge Discovery and Data Mining*, 694--699.
+
+Zhao, L. (2023). CLEAR Space Weather Center of Excellence: all-clear solar energetic particle prediction. arXiv:2310.14677.

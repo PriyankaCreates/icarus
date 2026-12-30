@@ -6,6 +6,8 @@
 
 **Live page:** https://priyankacreates.github.io/icarus/ shows today's chance of a storm, refreshed daily from NOAA's real-time GOES feed.
 
+**Research note:** [paper/research_note.pdf](paper/research_note.pdf) sets out the method and results.
+
 When the Sun flings out a burst of high-energy protons, satellites glitch, astronauts take extra dose and polar flights
 reroute. NOAA calls it a solar radiation storm once protons above 10 MeV pass **10 pfu** at geostationary orbit.
 This repo forecasts whether such a storm will **start** in the next 6, 12 or 24 hours, using only public GOES satellite
@@ -179,6 +181,7 @@ make dataset      # hourly table, ~30 s
 make experiments  # 2012-2025 and 2012-2020 tests, shuffled-split check: ~30 min on 4 cores
 make cycles       # each solar cycle held out in turn: ~6 min
 make figures
+make paper        # paper figures and paper/research_note.pdf (needs pandoc and pdflatex)
 make models       # models/ for the live page
 pytest -q
 ```
@@ -192,6 +195,7 @@ results/         every table (CSV + Markdown) and key_numbers.json
 figures/         plots used here
 docs/            the live page (GitHub Pages)
 notebooks/       Colab demo
+paper/           research note (Markdown source, PDF and its figures)
 ```
 
 ## Data credit
