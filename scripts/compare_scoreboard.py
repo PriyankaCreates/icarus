@@ -1,4 +1,5 @@
-"""Compare Icarus with UMASEP-10's real-time forecasts from the CCMC SEP Scoreboard archive.
+"""Compare Icarus with real-time forecasts from the CCMC SEP Scoreboard archive: UMASEP-10, MAG4,
+HESPERIA REleASE, SEPSTER and iPATH.
 
 Both are scored on the same CLEAR storms (>10 MeV, 10 pfu), the same hours and the same metrics as the
 rest of this repo. UMASEP's forecasts come from the Scoreboard's ISWA data tree:
@@ -30,6 +31,7 @@ are told before such a study, and results are not to be published before they ha
 from __future__ import annotations
 
 import argparse
+from datetime import datetime
 import json
 import re
 import sys
@@ -75,6 +77,31 @@ def fetch() -> None:
             res = dict(ex.map(lambda p: (p, [(n, s.strip()) for n, d, s in ls(p) if not n.endswith("/")]), months))
         (CACHE / f"umasep_{v}.json").write_text(json.dumps(res))
         print(v, sum(len(r) for r in res.values()), "files listed")
+    fetch_other(ls)
+
+
+def fetch_other(ls) -> None:
+    """List the other models' archives, then download the files that have to be read."""
+    for name, (root, listing, folder, kind, _) in OTHER.items():
+        years = [y for y, *_ in ls(root) if y.endswith("/")]
+        months = [root + y + m for y in years for m, *_ in ls(root + y) if m.endswith("/")]
+        with ThreadPoolExecutor(3) as ex:
+            res = dict(ex.map(lambda p: (p, [(n, s.strip()) for n, d, s in ls(p) if not n.endswith("/")]), months))
+        (CACHE / listing).write_text(json.dumps(res))
+        rows = sorted((p + n, s) for p, files in res.items() for n, s in files)
+        if kind == "mag4":
+            rows = rows[::MAG4_EVERY]
+        elif kind == "release":
+            rows = [r for r in rows if r[1] not in RELEASE_ALL_CLEAR_SIZES]
+        out = FILES / folder; out.mkdir(parents=True, exist_ok=True)
+
+        def get(path):
+            f = out / path.replace("/", "__")
+            if not f.exists():
+                f.write_bytes(_get(BASE + path))
+        with ThreadPoolExecutor(4) as ex:
+            list(ex.map(get, [r[0] for r in rows]))
+        print(name, len(rows), "files read")
 
 
 def size(s: str) -> float:
@@ -161,6 +188,111 @@ def event_level_times(times: pd.Series, events: pd.DataFrame, h: int, t0, t1, me
             "false_episodes_per_year": false_eps / years, "episode_FAR": false_eps / n_eps if n_eps else np.nan}
 
 
+# ---------------------------------------------------------------- other Scoreboard models
+# Each reader returns (issued, warned, ran): forecast issue times, a bool per forecast that is True for a
+# warning of a >10 MeV storm, and how to tell when the model was running ("hourly", "3-hourly" or "triggered").
+FILES = CACHE / "files"
+OTHER = {
+    # name: (archive path, listing file, cache folder, how to read, coverage)
+    "MAG4 (LOS FEr, HMI near real time)": ("mag4_2019/HMI-NRT-JSON/", "mag4_2019_HMI-NRT-JSON_.json", "mag4", "mag4", "3-hourly"),
+    "HESPERIA REleASE (SOHO/EPHIN, 60 min)": ("RELEASE/60Min/sohoephin/", "RELEASE_60Min_sohoephin_.json", "release", "release", "hourly"),
+    "SEPSTER (Parker spiral)": ("SEPSTER/Parker/", "SEPSTER_Parker_.json", "SEPSTER_Parker_", "sepster", "triggered"),
+    "SEPSTER (WSA-ENLIL)": ("SEPSTER/WSA-ENLIL/", "SEPSTER_WSA-ENLIL_.json", "SEPSTER_WSA-ENLIL_", "sepster", "triggered"),
+    "iPATH (CME, ZEUS)": ("iPATH/2.X/CME/ZEUS/10MeV/", "ipath_cme.json", "ipath_cme", "ipath", "triggered"),
+}
+# REleASE all-clear files come in sizes that are always all clear; only the others are read
+RELEASE_ALL_CLEAR_SIZES = {"1.2K", "1.7K", "2.2K"}
+MAG4_EVERY = 3  # MAG4 issues about one forecast an hour; one in three is read
+
+
+def _sub(path: Path):
+    try:
+        return json.loads(path.read_text())["sep_forecast_submission"]
+    except Exception:
+        return None
+
+
+def _t(s: str) -> pd.Timestamp:
+    return pd.Timestamp(s).tz_localize(None) if pd.Timestamp(s).tzinfo else pd.Timestamp(s)
+
+
+def read_other(name: str) -> tuple[pd.Series, np.ndarray, str]:
+    root, listing, folder, kind, cover = OTHER[name]
+    lst = json.loads((CACHE / listing).read_text())
+    # the 2017 folders were filled later with re-runs of past data, so only real-time forecasts are kept
+    rows = sorted((p + n, s.strip()) for p, files in lst.items() if "/2017/" not in p for n, s in files)
+    if kind == "mag4":  # one in three files, as downloaded by --fetch
+        rows = [r for r in rows if (FILES / folder / r[0].replace("/", "__")).exists()]
+    issued, warned = [], []
+    for path, s in rows:
+        f = FILES / folder / path.replace("/", "__")
+        if kind == "release" and s in RELEASE_ALL_CLEAR_SIZES:
+            m = re.search(r"\.(\d{4}-\d\d-\d\dT\d{6})Z\.json$", path)
+            if m:
+                issued.append(pd.Timestamp(datetime.strptime(m.group(1), "%Y-%m-%dT%H%M%S"))); warned.append(False)
+            continue
+        if kind == "ipath":
+            m = re.search(r"Z\.(\d{4}-\d\d-\d\dT\d{6})Z\.10MeV", path)
+            if not (m and f.exists()):
+                continue
+            vals = [float(x.split()[1]) for x in f.read_text().split("\n") if len(x.split()) == 2]
+            issued.append(pd.Timestamp(datetime.strptime(m.group(1), "%Y-%m-%dT%H%M%S"))); warned.append(bool(vals) and max(vals) >= 10)
+            continue
+        j = _sub(f) if f.exists() else None
+        if j is None:
+            continue
+        if kind == "mag4" and j["model"]["short_name"] != "MAG4_LOS_FEr":
+            continue
+        fcs = j["forecasts"]
+        if kind in ("mag4", "sepster"):
+            fcs = [x for x in fcs if str(x["energy_channel"].get("min")) == "10" and x["energy_channel"].get("units") == "MeV"]
+        flags = [x.get("all_clear", {}).get("all_clear_boolean") for x in fcs]
+        if not flags or all(v is None for v in flags):
+            continue
+        t = _t(j["issue_time"])
+        fm = re.search(r"/(\d{4})/(\d\d)/", path)
+        if fm and abs(t - pd.Timestamp(int(fm.group(1)), int(fm.group(2)), 15)) > pd.Timedelta(days=45):
+            continue  # an issue time that doesn't match its month folder (a few MAG4 files say 2011-2013)
+        issued.append(t); warned.append(any(v is False for v in flags))
+    return pd.Series(issued), np.array(warned, bool), cover
+
+
+def compare_block(model, issued, warned, cover, p, ev, thr, high, hours=(6, 24)):
+    """Score one Scoreboard model, Icarus and the rule on the hours the model ran and the storms it covered."""
+    issued = pd.Series(pd.to_datetime(issued.values)).reset_index(drop=True)
+    hr = issued.dt.ceil("h")
+    have = pd.Series(True, index=pd.DatetimeIndex(hr.unique())).reindex(p.index, fill_value=False)
+    if cover == "3-hourly":
+        have = have.astype(int).rolling(4, min_periods=1).max().astype(bool)
+    elif cover == "triggered":
+        have = pd.Series((p.index >= issued.min()) & (p.index <= issued.max()), index=p.index)
+    ran = have.values
+    if ran.sum() == 0:
+        return [], {}
+    idx = p.index[ran]
+    t0, t1 = idx.min(), idx.max()
+    wt = issued[warned]
+    at_level = high.reindex(pd.DatetimeIndex(wt.dt.floor("h")), fill_value=False).values
+    wt = wt[~in_storm(wt, ev) & ~at_level & (wt >= t0) & (wt <= t1)].reset_index(drop=True)
+    icarus_ok = ~high.reindex(idx, fill_value=False).values
+    gap = 4 if cover == "3-hourly" else 3
+    rows = []
+    for h in hours:
+        good = [x for x in ev.start if x - pd.Timedelta(hours=h) >= t0 and x <= t1
+                and have.loc[x - pd.Timedelta(hours=h): x].mean() >= 0.9]
+        e = ev[ev.start.isin(good)]
+        y = p[f"y{h}"].values[ran]
+        r = {"block": model, "model": model, "horizon_h": h}
+        r.update(event_level_times(wt, e, h, t0, t1, merge_gap_h=gap))
+        rows.append(r)
+        for nm, w in (("Icarus gradient boosting", p[f"gbm_{h}"].values >= thr[h]), ("Rising-flux rule", p[f"rising_{h}"].values)):
+            r = score(nm, idx, y, w[ran] & icarus_ok, e, h, {"block": model})
+            rows.append(r)
+    meta = {"period": [str(t0), str(t1)], "hours_scored": int(ran.sum()), "forecasts": int(len(issued)),
+            "warnings": int(np.sum(warned)), "coverage": cover}
+    return rows, meta
+
+
 def score(name, idx, y, warn, events, h, extra=None):
     row = {"model": name, "horizon_h": h, **metrics.scores(y, warn)}
     row.update(metrics.event_level(idx, warn, np.ones(len(idx), bool), events, h))
@@ -228,6 +360,19 @@ def main(argv=None) -> None:
                       "lead_min": (s - b.min()) / pd.Timedelta(minutes=1) if len(b) else None})
     pd.DataFrame(leads).to_csv(OUT / "umasep_first_warning_by_storm.csv", index=False)
     res.to_csv(OUT / "umasep_vs_icarus.csv", index=False)
+    others, ometa = [], {}
+    for name in OTHER:
+        try:
+            iss, w, cov = read_other(name)
+        except FileNotFoundError as err:
+            ometa[name] = {"skipped": str(err)}; continue
+        r, m = compare_block(name, iss, w, cov, preds.loc[:], ev, thr, high)
+        others += r; ometa[name] = m
+    if others:
+        pd.DataFrame(others).to_csv(OUT / "other_models_vs_icarus.csv", index=False)
+        (OUT / "other_models_meta.json").write_text(json.dumps(ometa, indent=1))
+        oc = ["block", "model", "horizon_h", "storms", "storms_warned", "false_episodes_per_year", "episode_FAR", "median_lead_h"]
+        print(pd.DataFrame(others)[oc].round(2).to_string(index=False)); print(json.dumps(ometa, indent=1))
     (OUT / "meta.json").write_text(json.dumps(meta, indent=1))
     cols = ["model", "horizon_h", "storms", "storms_warned", "false_episodes_per_year", "episode_FAR", "TSS", "HSS", "median_lead_h"]
     print(json.dumps(meta, indent=1)); print(res[cols].round(2).to_string(index=False))
