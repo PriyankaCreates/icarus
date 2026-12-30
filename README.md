@@ -169,6 +169,12 @@ threshold), storm possible (from half of it), storm warning (at or above it) and
 `cd site && npm install && npm run build`. `python scripts/make_site_data.py` refreshes the replay and the headline
 numbers in `docs/data/`. Without WebGL the page falls back to the same content on a static background.
 
+The page also keeps a live track record. Each daily run adds its forecast to `docs/data/history.csv`, records any
+storm onsets it sees in the feed (`storms.csv`, the same definition as the tests: three 5-minute readings in a row at
+or above 10 pfu) and the hours the feed covered (`coverage.csv`), then scores every forecast whose window has closed
+as a hit, miss, false alarm or all clear (`track.json`, code in `src/sepcast/track.py`). A forecast issued during a
+storm is not scored, and a window the feed did not cover is marked as no data. Records start on 30 December 2026.
+
 Sun and Earth texture maps are by [Solar System Scope](https://www.solarsystemscope.com/textures/) (CC BY 4.0). The
 typefaces are Instrument Serif, Newsreader and Martian Mono, all under the SIL Open Font License (`docs/assets/fonts2/OFL.txt`).
 

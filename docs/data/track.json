@@ -1,0 +1,54 @@
+{
+ "forecasts": [
+  {
+   "issued_utc": "2026-12-30T13:00Z",
+   "in_storm": false,
+   "p6": 0.0004,
+   "warned6": false,
+   "outcome6": "pending",
+   "p12": 0.001,
+   "warned12": false,
+   "outcome12": "pending",
+   "p24": 0.0045,
+   "warned24": false,
+   "outcome24": "pending"
+  }
+ ],
+ "totals": {
+  "6": {
+   "hit": 0,
+   "miss": 0,
+   "false alarm": 0,
+   "all clear": 0,
+   "pending": 1,
+   "no data": 0,
+   "storm in progress": 0
+  },
+  "12": {
+   "hit": 0,
+   "miss": 0,
+   "false alarm": 0,
+   "all clear": 0,
+   "pending": 1,
+   "no data": 0,
+   "storm in progress": 0
+  },
+  "24": {
+   "hit": 0,
+   "miss": 0,
+   "false alarm": 0,
+   "all clear": 0,
+   "pending": 1,
+   "no data": 0,
+   "storm in progress": 0
+  }
+ },
+ "storms": [],
+ "thresholds": {
+  "6": 0.2034,
+  "12": 0.1624,
+  "24": 0.1638
+ },
+ "since": "2026-12-30T13:00Z",
+ "checked_through_utc": "2026-12-30T13:00Z"
+}
