@@ -1,10 +1,14 @@
 {
   "name": "icarus-site",
   "private": true,
-  "description": "Source of the live page in docs/. Build: npm install && npm run build",
+  "description": "Source of the live page in docs/. Build: npm install && npm run build (bundles app.js, then stamps asset links in index.html)",
   "scripts": {
-    "build": "esbuild main.js --bundle --minify --format=esm --target=es2020 --legal-comments=eof --outfile=../docs/assets/app.js"
+    "build": "esbuild main.js --bundle --minify --format=esm --target=es2020 --legal-comments=eof --outfile=../docs/assets/app.js && node stamp.mjs"
   },
-  "dependencies": { "three": "0.188.0" },
-  "devDependencies": { "esbuild": "0.28.2" }
+  "dependencies": {
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
 }
