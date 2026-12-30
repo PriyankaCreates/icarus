@@ -1,0 +1,17 @@
+{
+ "cycles_6h": {
+  "storms": 263,
+  "warned": 189,
+  "false_per_year": 9.3,
+  "rule_warned": 144,
+  "rule_false_per_year": 13.0
+ },
+ "test_2012_2025_6h": {
+  "storms": 77,
+  "warned": 60,
+  "false_per_year": 5.3,
+  "rule_warned": 44,
+  "rule_false_per_year": 12.0,
+  "median_lead_h": 1.9
+ }
+}

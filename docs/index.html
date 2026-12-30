@@ -2,94 +2,99 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Solar proton storm risk, today</title>
-<style>
-  :root { --bg:#0b0f17; --panel:#141b27; --line:#263246; --text:#e8edf5; --muted:#93a1b8;
-          --low:#3fb68b; --mid:#e6b450; --high:#ef5f5f; --accent:#6aa9ff; }
-  * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--text);
-         font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
-  main { max-width:980px; margin:0 auto; padding:28px 20px 60px; }
-  h1 { font-size:26px; margin:0 0 4px; }
-  .sub { color:var(--muted); margin:0 0 22px; }
-  .banner { padding:12px 16px; border-radius:10px; margin-bottom:18px; font-weight:600; display:none; }
-  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; }
-  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px 18px; }
-  .card h2 { font-size:14px; font-weight:600; color:var(--muted); margin:0 0 8px; text-transform:uppercase; letter-spacing:.04em; }
-  .prob { font-size:40px; font-weight:700; line-height:1.1; }
-  .tag { display:inline-block; margin-top:6px; padding:2px 10px; border-radius:999px; font-size:13px; font-weight:600; }
-  .meta { color:var(--muted); font-size:13px; margin-top:8px; }
-  .facts { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; margin-top:14px; }
-  .fact b { display:block; font-size:20px; }
-  .chart { margin-top:14px; }
-  svg { width:100%; height:auto; display:block; }
-  .axis { stroke:var(--line); } .lbl { fill:var(--muted); font-size:11px; }
-  footer { color:var(--muted); font-size:13px; margin-top:26px; }
-  a { color:var(--accent); }
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Icarus · solar proton storm forecast</title>
+<meta name="description" content="A daily forecast of solar proton storms from NOAA's live GOES satellite data, with a model scored on NASA's CLEAR benchmark.">
+<meta name="theme-color" content="#05060a">
+<link rel="preload" href="assets/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="scene-labels" aria-hidden="true">
+  <span id="label-sun">Sun</span>
+  <span id="label-earth">Earth<small>1 AU</small></span>
+</div>
+
+<header class="bar">
+  <a class="mark" href="#today">Icarus</a>
+  <nav>
+    <a href="#week">Last 7 days</a>
+    <a href="#replay">September 2017</a>
+    <a href="#results">Results</a>
+    <a href="https://github.com/PriyankaCreates/icarus">Code</a>
+  </nav>
+</header>
+
 <main>
-  <h1>Will a solar proton storm start soon?</h1>
-  <p class="sub">Chance that &gt;10 MeV protons at GEO cross NOAA's 10 pfu storm level, from a model trained on 222 storms (1986 to March 2020).
-     Updated <span id="issued">...</span> UTC.</p>
-  <div id="banner" class="banner"></div>
-  <div class="cards" id="cards"></div>
-  <div class="facts">
-    <div class="card fact"><h2>&gt;10 MeV protons now</h2><b id="p10">...</b><span class="meta">storm level is 10 pfu</span></div>
-    <div class="card fact"><h2>Biggest flare, last 24 h</h2><b id="flare">...</b><span class="meta">GOES soft X-rays</span></div>
-  </div>
-  <div class="card chart"><h2>Last 7 days</h2><div id="chart"></div>
-    <div class="meta">Blue: &gt;10 MeV proton flux (log scale, dashed line at 10 pfu). Orange: model's 24-hour storm chance.</div></div>
-  <footer>
-    A research model, not an official forecast. For alerts use <a href="https://www.swpc.noaa.gov/">NOAA SWPC</a>.
-    Data: NOAA SWPC real-time GOES feeds. Method and test scores are in the
-    <a href="https://github.com/PriyankaCreates/icarus">project README</a>.
+  <section id="today" class="hero">
+    <p class="eyebrow">Proton storm forecast <span class="sep">/</span> <time id="issued">…</time></p>
+    <p class="big" id="big">…</p>
+    <p class="caption" id="big-caption">Loading today's forecast from NOAA's GOES satellites.</p>
+    <p class="status" id="status" data-level="quiet"><i aria-hidden="true"></i><b>…</b><span></span></p>
+
+    <ul class="horizons" id="horizons" aria-label="Storm chance by forecast window"></ul>
+    <p class="fine" id="warn-note"></p>
+
+    <dl class="facts">
+      <div><dt>&gt;10 MeV protons now</dt><dd><span id="p10">…</span> pfu<small>storm level is 10</small></dd></div>
+      <div><dt>Brightest flare, last 24 h</dt><dd id="flare">…</dd></div>
+    </dl>
+    <p class="replay-chip">Showing the September 2017 replay. <button type="button" id="replay-exit">Back to today</button></p>
+  </section>
+
+  <section class="panel prose" id="what">
+    <h2>What this is</h2>
+    <p>Big solar eruptions can fill near-Earth space with high-energy protons. Satellites glitch, astronauts take
+      extra dose and polar flights reroute. NOAA calls it a radiation storm once protons above 10&nbsp;MeV pass
+      10&nbsp;pfu at geostationary orbit.</p>
+    <p>Every day this page reads NOAA's live proton and X-ray measurements from the GOES satellites and asks a
+      model trained on 222 past storms how likely a new storm is to start in the next 6, 12 and 24 hours.
+      The stream between the Sun and Earth above follows that forecast: sparse on a quiet day, dense when a
+      storm is likely.</p>
+  </section>
+
+  <section class="panel" id="week">
+    <h2>The last seven days</h2>
+    <p class="lede">Proton flux at geostationary orbit, and the model's chance that a storm starts within 24 hours.</p>
+    <div class="chart-host" id="week-chart"></div>
+  </section>
+
+  <section class="panel" id="replay">
+    <h2>Replay: September 2017</h2>
+    <p class="lede">A week with three storm onsets and two X-class flares. Before the storm of 10 September
+      (onset 16:45 UTC) the 6-hour forecast was at or above its warning level from 11:00, dipped below it at 15:00,
+      and was back above it as the X-class flare erupted. Drag through the week and the scene above follows.</p>
+    <div class="replay-controls">
+      <button type="button" id="replay-play" aria-pressed="false">Play</button>
+      <input type="range" id="replay-slider" min="0" max="1" value="0" aria-label="Replay time">
+      <p class="readout" id="replay-readout" aria-live="polite"></p>
+    </div>
+    <div class="chart-host" id="replay-chart"></div>
+    <p class="fine">Vertical lines mark storm onsets in NASA's CLEAR list. The forecast stops while a storm is under way.
+      This week was in the training data of the live model; the honest test scores are below.</p>
+  </section>
+
+  <section class="panel" id="results">
+    <h2>How well it works</h2>
+    <div class="stats">
+      <div><p class="stat" id="res-cycles">…</p><p id="res-cycles-note"></p></div>
+      <div><p class="stat" id="res-test">…</p><p id="res-test-note"></p></div>
+      <div><p class="stat" id="res-false">…</p><p id="res-false-note"></p></div>
+    </div>
+    <p class="fine">Scored on all 263 storms in NASA's CLEAR SEP benchmark, 1986 to 2025. At 24 hours the model does
+      no better than the simple rule. Method, tables and limits are in the
+      <a href="https://github.com/PriyankaCreates/icarus#results">project README</a>.</p>
+  </section>
+
+  <footer class="foot">
+    <p>A research model, not an official forecast. For alerts, use <a href="https://www.swpc.noaa.gov/">NOAA's Space Weather Prediction Center</a>.</p>
+    <p>Data: NOAA SWPC real-time GOES feeds; CLEAR SEP Benchmark Dataset v2.0 (NASA CCMC).
+      Made by Priyanka Banik. <a href="https://github.com/PriyankaCreates/icarus">Source on GitHub</a>.</p>
   </footer>
 </main>
-<script>
-const pct = p => (p < 0.001 ? "<0.1" : (100 * p).toFixed(p < 0.1 ? 1 : 0)) + "%";
-function level(f) {
-  if (f.warning) return ["Warning", "var(--high)"];
-  if (f.probability >= 0.5 * f.threshold) return ["Elevated", "var(--mid)"];
-  return ["Quiet", "var(--low)"];
-}
-function chart(r) {
-  const W = 900, H = 240, L = 46, R = 46, T = 10, B = 26, n = r.time.length;
-  if (!n) return "";
-  const x = i => L + (W - L - R) * i / Math.max(1, n - 1);
-  const lo = -2, hi = 4;
-  const yP = v => T + (H - T - B) * (1 - (Math.log10(Math.max(v, 0.01)) - lo) / (hi - lo));
-  const yQ = v => T + (H - T - B) * (1 - v);
-  const path = (arr, f) => arr.map((v, i) => (i ? "L" : "M") + x(i).toFixed(1) + "," + f(v).toFixed(1)).join("");
-  let s = `<svg viewBox="0 0 ${W} ${H}">`;
-  for (let e = lo; e <= hi; e++) s += `<line class="axis" x1="${L}" x2="${W - R}" y1="${yP(10 ** e)}" y2="${yP(10 ** e)}"/>` +
-    `<text class="lbl" x="${L - 6}" y="${yP(10 ** e) + 4}" text-anchor="end">1e${e}</text>`;
-  [0, .5, 1].forEach(q => s += `<text class="lbl" x="${W - R + 6}" y="${yQ(q) + 4}">${q * 100}%</text>`);
-  s += `<line x1="${L}" x2="${W - R}" y1="${yP(10)}" y2="${yP(10)}" stroke="var(--high)" stroke-dasharray="5 4"/>`;
-  s += `<path d="${path(r.p10_pfu, yP)}" fill="none" stroke="var(--accent)" stroke-width="2"/>`;
-  s += `<path d="${path(r.prob24, yQ)}" fill="none" stroke="var(--mid)" stroke-width="2"/>`;
-  for (let i = 0; i < n; i += 24) s += `<text class="lbl" x="${x(i)}" y="${H - 6}" text-anchor="middle">${r.time[i].slice(5, 10)}</text>`;
-  return s + "</svg>";
-}
-Promise.all([fetch("data/latest.json").then(r => r.json()), fetch("data/recent.json").then(r => r.json())])
-.then(([d, r]) => {
-  document.getElementById("issued").textContent = d.issued_utc.replace("T", " ").replace("Z", "");
-  document.getElementById("p10").textContent = d.p10_now_pfu + " pfu";
-  document.getElementById("flare").textContent = d.max_flare_24h;
-  const b = document.getElementById("banner");
-  if (d.storm_in_progress) { b.style.display = "block"; b.style.background = "var(--high)";
-    b.textContent = "A proton storm is in progress now, so the start-of-storm forecast is paused."; }
-  const names = {"6": "Next 6 hours", "12": "Next 12 hours", "24": "Next 24 hours"};
-  document.getElementById("cards").innerHTML = ["6", "12", "24"].map(h => {
-    const f = d.forecasts[h], [txt, col] = level(f);
-    return `<div class="card"><h2>${names[h]}</h2><div class="prob">${pct(f.probability)}</div>
-      <span class="tag" style="background:${col};color:#0b0f17">${txt}</span>
-      <div class="meta">Warning at ${pct(f.threshold)} or more. Typical hour: ${pct(f.climatology)}.</div></div>`;
-  }).join("");
-  document.getElementById("chart").innerHTML = chart(r);
-}).catch(e => { document.getElementById("cards").textContent = "Could not load today's forecast: " + e; });
-</script>
+
+<script type="module" src="assets/app.js"></script>
 </body>
 </html>

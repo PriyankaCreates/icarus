@@ -159,6 +159,12 @@ penalises false alarms more than TSS does. Nothing about the test years is used 
 lightgbm) and writes `docs/data/`. A GitHub Actions workflow runs it daily at 00:15 UTC and commits the result; GitHub
 Pages serves `docs/`. The live models are retrained on all hours with X-ray data (1986 to March 2020).
 
+The page is a three.js scene: the Sun, the Earth and a stream of particles between them whose density and speed follow
+the 24-hour forecast, with the week's chart, a replay of September 2017 and the headline test results below. Its source
+is in `site/`; rebuild `docs/assets/app.js` with `cd site && npm install && npm run build`. `python
+scripts/make_site_data.py` refreshes the replay and the headline numbers in `docs/data/`. Without WebGL the page falls
+back to the same content on a static background.
+
 ## Reproduce
 
 ```bash
