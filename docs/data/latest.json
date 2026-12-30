@@ -1,25 +1,25 @@
 {
- "issued_utc": "2017-09-10T16:00Z",
- "generated_utc": "2026-12-29T12:57Z",
+ "issued_utc": "2026-12-30T13:00Z",
+ "generated_utc": "2026-12-30T13:55Z",
  "storm_in_progress": false,
- "p10_now_pfu": 0.779,
- "max_flare_24h": "X5.7",
+ "p10_now_pfu": 0.349,
+ "max_flare_24h": "C2.4",
  "forecasts": {
   "6": {
-   "probability": 0.3986,
-   "warning": true,
+   "probability": 0.0004,
+   "warning": false,
    "threshold": 0.2034,
    "climatology": 0.0041
   },
   "12": {
-   "probability": 0.2439,
-   "warning": true,
+   "probability": 0.001,
+   "warning": false,
    "threshold": 0.1624,
    "climatology": 0.0082
   },
   "24": {
-   "probability": 0.4198,
-   "warning": true,
+   "probability": 0.0045,
+   "warning": false,
    "threshold": 0.1638,
    "climatology": 0.016
   }
