@@ -1,0 +1,87 @@
+"""Fetch the live NOAA feeds, run the saved models and refresh docs/data/.
+
+    python scripts/update_dashboard.py                 # live NOAA data
+    python scripts/update_dashboard.py --protons p.json --xrays x.json   # saved feeds
+
+Writes docs/data/latest.json, docs/data/recent.json and appends one row a day
+to docs/data/history.csv. The GitHub Actions workflow runs this daily.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+from datetime import datetime, timezone
+
+import numpy as np
+import pandas as pd
+
+from _common import ROOT
+from sepcast import live
+from sepcast.labels import HORIZONS
+
+DOCS = ROOT / "docs" / "data"
+
+
+def flare_class(w: float) -> str:
+    if not np.isfinite(w) or w <= 0:
+        return "n/a"
+    for letter, lo in (("X", 1e-4), ("M", 1e-5), ("C", 1e-6), ("B", 1e-7), ("A", 1e-8)):
+        if w >= lo:
+            return f"{letter}{w / lo:.1f}"
+    return "A0.0"
+
+
+def run(proton_records, xray_records, now: datetime | None = None) -> dict:
+    p5 = live.parse_protons(proton_records)
+    x5 = live.parse_xrays(xray_records)
+    f = live.latest_features(p5, x5)
+    t = f.index.max()
+    row = f.loc[[t]]
+    v = row["p10_last"].iloc[0]
+    p10_now = float(10 ** v) if pd.notna(v) else float("nan")
+    in_storm = bool(p10_now >= 10)
+    out = {"issued_utc": t.strftime("%Y-%m-%dT%H:%MZ"),
+           "generated_utc": (now or datetime.now(timezone.utc)).strftime("%Y-%m-%dT%H:%MZ"),
+           "storm_in_progress": in_storm,
+           "p10_now_pfu": round(p10_now, 3),
+           "max_flare_24h": flare_class(float(x5["xl"].loc[t - pd.Timedelta(hours=24):t].max())),
+           "forecasts": {}}
+    hist_probs = {}
+    for h in HORIZONS:
+        m = live.PortableModel(ROOT / "models" / f"sepcast_{h}h.json")
+        p = float(m.predict(row)[0])
+        hist_probs[h] = m.predict(f.dropna(subset=["p10_now"]))
+        out["forecasts"][str(h)] = {
+            "probability": round(p, 4), "warning": bool(p >= m.threshold) and not in_storm,
+            "threshold": round(m.threshold, 4), "climatology": round(m.meta["base_rate"], 4)}
+    recent = f.dropna(subset=["p10_now"]).iloc[-168:]
+    out_recent = {"time": [x.strftime("%Y-%m-%dT%H:%MZ") for x in recent.index],
+                  "p10_pfu": [round(10 ** v, 4) for v in recent["p10_now"]],
+                  "xray_wm2": [None if pd.isna(v) else float(f"{10 ** v:.3e}") for v in recent["xl_now"]],
+                  "prob24": [round(float(v), 4) for v in hist_probs[24][-len(recent):]]}
+    return out, out_recent
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--protons"); ap.add_argument("--xrays")
+    a = ap.parse_args()
+    pr = json.load(open(a.protons)) if a.protons else live.fetch_json(live.PROTON_URL)
+    xr = json.load(open(a.xrays)) if a.xrays else live.fetch_json(live.XRAY_URL)
+    latest, recent = run(pr, xr)
+    DOCS.mkdir(parents=True, exist_ok=True)
+    (DOCS / "latest.json").write_text(json.dumps(latest, indent=1))
+    (DOCS / "recent.json").write_text(json.dumps(recent))
+    hist = DOCS / "history.csv"
+    line = ",".join([latest["issued_utc"]] + [str(latest["forecasts"][str(h)]["probability"]) for h in HORIZONS]
+                    + [str(int(latest["storm_in_progress"]))])
+    if not hist.exists():
+        hist.write_text("issued_utc,p6,p12,p24,storm_in_progress\n")
+    if latest["issued_utc"] not in hist.read_text():
+        with open(hist, "a") as fh:
+            fh.write(line + "\n")
+    print(json.dumps(latest, indent=1))
+
+
+if __name__ == "__main__":
+    main()

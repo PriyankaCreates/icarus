@@ -1,0 +1,16 @@
+[project]
+name = "sepcast"
+version = "0.1.0"
+description = "Forecasting solar energetic particle storms from GOES proton and X-ray data"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = ["numpy>=1.26", "pandas>=2.1", "lightgbm>=4.3"]
+
+[project.optional-dependencies]
+research = ["scikit-learn>=1.4", "pyarrow>=14", "matplotlib>=3.8"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
