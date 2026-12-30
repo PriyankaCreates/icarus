@@ -293,6 +293,43 @@ def compare_block(model, issued, warned, cover, p, ev, thr, high, hours=(6, 24))
     return rows, meta
 
 
+
+def mag4_probabilities() -> pd.DataFrame:
+    """MAG4's issue times and its probability of a >10 MeV, 10 pfu storm in the next 24 hours."""
+    root, listing, folder, _, _ = OTHER["MAG4 (LOS FEr, HMI near real time)"]
+    lst = json.loads((CACHE / listing).read_text())
+    out = []
+    for path in sorted(p + n for p, files in lst.items() if "/2017/" not in p for n, s in files):
+        f = FILES / folder / path.replace("/", "__")
+        j = _sub(f) if f.exists() else None
+        if j is None or j["model"]["short_name"] != "MAG4_LOS_FEr":
+            continue
+        fc = [x for x in j["forecasts"] if str(x["energy_channel"].get("min")) == "10"]
+        pr = [q.get("probability_value") for x in fc for q in x.get("probabilities", [])]
+        pr = [v for v in pr if v is not None and v >= 0]
+        if not pr:
+            continue
+        t = _t(j["issue_time"])
+        fm = re.search(r"/(\d{4})/(\d\d)/", path)
+        if fm and abs(t - pd.Timestamp(int(fm.group(1)), int(fm.group(2)), 15)) > pd.Timedelta(days=45):
+            continue
+        out.append((t, max(pr)))
+    return pd.DataFrame(out, columns=["issued", "prob"]).sort_values("issued").reset_index(drop=True)
+
+
+def mag4_by_probability(p, ev, thr, high) -> pd.DataFrame:
+    """Score MAG4 at probability thresholds: its later published all-clear threshold (25%), and a sweep, so it
+    can be compared with Icarus at the same false alarm rate rather than at a threshold chosen by either side."""
+    d = mag4_probabilities()
+    rows = []
+    for t in [0.02, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6]:
+        r, _ = compare_block(f"MAG4 at {int(t * 100)}%", d.issued, (d.prob >= t).values, "3-hourly", p, ev, thr, high)
+        for x in r:
+            x["mag4_threshold"] = t
+        rows += r
+    return pd.DataFrame(rows)
+
+
 def score(name, idx, y, warn, events, h, extra=None):
     row = {"model": name, "horizon_h": h, **metrics.scores(y, warn)}
     row.update(metrics.event_level(idx, warn, np.ones(len(idx), bool), events, h))
@@ -373,6 +410,9 @@ def main(argv=None) -> None:
         (OUT / "other_models_meta.json").write_text(json.dumps(ometa, indent=1))
         oc = ["block", "model", "horizon_h", "storms", "storms_warned", "false_episodes_per_year", "episode_FAR", "median_lead_h"]
         print(pd.DataFrame(others)[oc].round(2).to_string(index=False)); print(json.dumps(ometa, indent=1))
+        mp = mag4_by_probability(preds, ev, thr, high)
+        mp.to_csv(OUT / "mag4_by_probability.csv", index=False)
+        print(mp[["model", "horizon_h", "storms", "storms_warned", "false_episodes_per_year", "median_lead_h"]].round(2).to_string(index=False))
     (OUT / "meta.json").write_text(json.dumps(meta, indent=1))
     cols = ["model", "horizon_h", "storms", "storms_warned", "false_episodes_per_year", "episode_FAR", "TSS", "HSS", "median_lead_h"]
     print(json.dumps(meta, indent=1)); print(res[cols].round(2).to_string(index=False))
