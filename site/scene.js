@@ -511,7 +511,7 @@ export async function createScene(canvas, { texBase = "assets/tex/", onReady } =
     set({ level = 0, risk = 0, flare = 0 }) {
       const r = Math.max(0, Math.min(risk, 2));
       const L = [
-        { intensity: 0.07 + 0.08 * r, activity: 0.12, aurora: 0.08, urgency: 0 },
+        { intensity: 0.14 + 0.08 * r, activity: 0.12, aurora: 0.08, urgency: 0 },
         { intensity: 0.3 + 0.15 * r, activity: 0.55, aurora: 0.4, urgency: 0.12 },
         { intensity: 0.62 + 0.12 * Math.min(r - 1, 1), activity: 0.9, aurora: 0.95, urgency: 0.75 },
         { intensity: 1.0, activity: 1.0, aurora: 1.35, urgency: 1.0 },
