@@ -370,7 +370,7 @@ function loadTextures(base) {
 const SHOTS = {
   intro:   { pos: [6, 4, 30], at: [0, 0, 0], fov: 42, fx: 0.7 },
   sun:     { pos: [-16, 9, 40], at: [0, 0, 0], fov: 40, fx: 0.72 },
-  storm:   { pos: [24, 40, 150], at: [42, -2, 16], fov: 40, fx: 0.75 },
+  storm:   { pos: [20, 49, 179], at: [42, -2, 16], fov: 40, fx: 0.72 },
   earth:   { pos: [74.6, 0.6, 36.0], at: [78, -4, 30], fov: 34, fx: 0.7 },
   week:    { pos: [62, 10, 60], at: [78, -4, 30], fov: 36, fx: 0.86 },
   replay:  { pos: [68, 4, 44], at: [78, -4, 30], fov: 36, fx: 0.83 },
