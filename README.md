@@ -159,11 +159,16 @@ penalises false alarms more than TSS does. Nothing about the test years is used 
 lightgbm) and writes `docs/data/`. A GitHub Actions workflow runs it daily at 00:15 UTC and commits the result; GitHub
 Pages serves `docs/`. The live models are retrained on all hours with X-ray data (1986 to March 2020).
 
-The page is a three.js scene: the Sun, the Earth and a stream of particles between them whose density and speed follow
-the 24-hour forecast, with the week's chart, a replay of September 2017 and the headline test results below. Its source
-is in `site/`; rebuild `docs/assets/app.js` with `cd site && npm install && npm run build`. `python
-scripts/make_site_data.py` refreshes the replay and the headline numbers in `docs/data/`. Without WebGL the page falls
-back to the same content on a static background.
+The page is a scroll story built with three.js. Scrolling flies the camera from the Sun, along the path the protons
+take, to the Earth, its magnetic field and its auroras, and then through the week's chart, a replay of September 2017
+and the headline test results. The scene follows the 24-hour forecast at four levels: calm (below half the warning
+threshold), storm possible (from half of it), storm warning (at or above it) and storm under way (protons above
+10 pfu now). The replay steps through all four. Its source is in `site/`; rebuild `docs/assets/app.js` with
+`cd site && npm install && npm run build`. `python scripts/make_site_data.py` refreshes the replay and the headline
+numbers in `docs/data/`. Without WebGL the page falls back to the same content on a static background.
+
+Sun and Earth texture maps are by [Solar System Scope](https://www.solarsystemscope.com/textures/) (CC BY 4.0). The
+typefaces are Instrument Serif, Newsreader and Martian Mono, all under the SIL Open Font License (`docs/assets/fonts2/OFL.txt`).
 
 ## Reproduce
 
