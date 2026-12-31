@@ -18,10 +18,17 @@ jobs:
           python-version: "3.11"
       - run: pip install -r requirements-live.txt
       - run: python scripts/update_dashboard.py
+      - name: send new files to the SEP Scoreboard
+        # Runs only once the repository variable SEPSB_FTP_HOST is set (CCMC gives the folder at registration).
+        if: ${{ vars.SEPSB_FTP_HOST != '' }}
+        env:
+          SEPSB_FTP_HOST: ${{ vars.SEPSB_FTP_HOST }}
+          SEPSB_FTP_DIR: ${{ vars.SEPSB_FTP_DIR }}
+        run: python scripts/upload_scoreboard.py
       - name: commit the new forecast
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/data
+          git add docs/data scoreboard
           git diff --cached --quiet || git commit -m "Daily forecast $(date -u +%Y-%m-%d)"
           git push
