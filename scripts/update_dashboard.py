@@ -4,7 +4,10 @@
     python scripts/update_dashboard.py --protons p.json --xrays x.json   # saved feeds
 
 Writes docs/data/latest.json, docs/data/recent.json and appends one row a day
-to docs/data/history.csv. The GitHub Actions workflow runs this daily.
+to docs/data/history.csv. It also records each storm onset seen in the feed
+(docs/data/storms.csv) and the stretches of time the feed covered
+(docs/data/coverage.csv), and scores every past forecast in docs/data/track.json.
+The GitHub Actions workflow runs this daily.
 """
 from __future__ import annotations
 
@@ -16,10 +19,11 @@ import numpy as np
 import pandas as pd
 
 from _common import ROOT
-from sepcast import live
+from sepcast import live, track
 from sepcast.labels import HORIZONS
 
 DOCS = ROOT / "docs" / "data"
+LIVE_START = "2026-12-30"  # the first live forecast; earlier rows were demo data from the September 2017 replay
 
 
 def flare_class(w: float) -> str:
@@ -77,10 +81,31 @@ def main():
                     + [str(int(latest["storm_in_progress"]))])
     if not hist.exists():
         hist.write_text("issued_utc,p6,p12,p24,storm_in_progress\n")
+    h = pd.read_csv(hist)
+    if (h.issued_utc < LIVE_START).any():
+        h[h.issued_utc >= LIVE_START].to_csv(hist, index=False)
     if latest["issued_utc"] not in hist.read_text():
         with open(hist, "a") as fh:
             fh.write(line + "\n")
+    update_track(live.parse_protons(pr), hist)
     print(json.dumps(latest, indent=1))
+
+
+def update_track(p5: pd.DataFrame, hist) -> dict:
+    """Record new storm onsets and the feed's coverage, then score every past forecast."""
+    p10 = p5["p10"].dropna()
+    storms_f, cov_f = DOCS / "storms.csv", DOCS / "coverage.csv"
+    old = pd.read_csv(storms_f) if storms_f.exists() else pd.DataFrame(columns=["onset_utc", "peak_pfu"])
+    storms = track.merge_onsets(old, track.detect_onsets(p10), p10)
+    storms.to_csv(storms_f, index=False)
+    oldc = pd.read_csv(cov_f) if cov_f.exists() else pd.DataFrame(columns=["start_utc", "end_utc"])
+    cov = track.merge_coverage(oldc, p10.index.min(), p10.index.max())
+    cov.to_csv(cov_f, index=False)
+    thr = {h: live.PortableModel(ROOT / "models" / f"sepcast_{h}h.json").threshold for h in HORIZONS}
+    out = track.score(pd.read_csv(hist), storms, cov, thr)
+    out["checked_through_utc"] = cov.end_utc.max()
+    (DOCS / "track.json").write_text(json.dumps(out, indent=1))
+    return out
 
 
 if __name__ == "__main__":

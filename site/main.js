@@ -81,6 +81,31 @@ function renderResults(r) {
   $("#res-false-note").textContent = `false alarms a year on that test, against ${t.rule_false_per_year} for the rule. The median warning came ${t.median_lead_h} hours before onset.`;
 }
 
+const OUTCOMES = [["hit", "Hits"], ["miss", "Misses"], ["false alarm", "False alarms"], ["all clear", "All clear"], ["pending", "Waiting"]];
+
+function renderTrack(tr) {
+  const H = ["6", "12", "24"];
+  const tally = $("#track-tally");
+  tally.innerHTML = `<span class="hd">Window</span>${OUTCOMES.map(([, w]) => `<span class="hd">${w}</span>`).join("")}` +
+    H.map((h) => `<span class="h">${h} h</span>` + OUTCOMES.map(([k]) => {
+      const n = tr.totals[h][k] || 0;
+      return `<span class="n${n ? "" : " zero"}">${n}</span>`;
+    }).join("")).join("");
+  const day = (s) => new Date(s).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC" }) + " UTC";
+  const rows = tr.forecasts.slice().reverse().slice(0, 30);
+  const word = (o) => (o === "pending" ? "waiting" : o === "storm in progress" ? "storm on" : o);
+  $("#track-ledger").innerHTML = rows.length
+    ? `<li class="head"><span>Issued</span><span class="p">24 h</span>${H.map((h) => `<span>${h} h window</span>`).join("")}</li>` +
+      rows.map((f) => `<li><time datetime="${f.issued_utc}">${day(f.issued_utc)}</time><span class="p">${fmtPct(f.p24)}</span>${
+        H.map((h) => `<span class="o" data-o="${f["outcome" + h]}"><b>${h} h</b>${word(f["outcome" + h])}${f["warned" + h] ? " (warned)" : ""}</span>`).join("")}</li>`).join("")
+    : `<li><span class="empty">No live forecasts yet.</span></li>`;
+  const storms = tr.storms.length;
+  const scored = H.reduce((a, h) => a + OUTCOMES.slice(0, 4).reduce((b, [k]) => b + (tr.totals[h][k] || 0), 0), 0);
+  $("#track-note").innerHTML = `Live since ${day(tr.since)}. ${storms ? `${storms} storm${storms > 1 ? "s" : ""} seen in NOAA's live feed so far.` : "No storm has started since then."} ` +
+    (scored ? "" : "The first outcomes appear once the first windows close. ") +
+    `Checked against NOAA data up to ${day(tr.checked_through_utc)}. A forecast issued while a storm is under way is not scored.`;
+}
+
 function replay(rep, scene, today) {
   const n = rep.time.length;
   const host = $("#replay-chart");
@@ -155,6 +180,7 @@ async function main() {
   const today = renderToday(latest);
   scene?.set(today);
   renderResults(res);
+  get("data/track.json").then(renderTrack).catch(() => { $("#track-note").textContent = "The track record could not be loaded just now."; });
   const thr = latest.forecasts["24"].threshold;
   const drawWeek = () => chart($("#week-chart"), recent, { probKey: "prob24", threshold: thr, height: 260 });
   drawWeek();

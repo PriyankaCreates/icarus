@@ -10,7 +10,7 @@
 <link rel="preload" href="assets/fonts2/newsreader-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts2/martian-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/tex/sun.jpg" as="image">
-<link rel="stylesheet" href="assets/style.css?v=bc9022be21">
+<link rel="stylesheet" href="assets/style.css?v=b876de0746">
 </head>
 <body class="loading" data-level="calm">
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -24,6 +24,7 @@
     <a href="#week">Week</a>
     <a href="#replay">2017</a>
     <a href="#results">Results</a>
+    <a href="#track">Record</a>
     <a href="https://github.com/PriyankaCreates/icarus">Code</a>
   </nav>
 </header>
@@ -108,6 +109,17 @@
       the simple rule. Method, tables and limits are in the <a href="https://github.com/PriyankaCreates/icarus#results">project README</a>.</p>
   </section>
 
+  <section class="ch sheet track" id="track" data-shot="results">
+    <p class="kicker"><span class="num">07</span> Live track record</p>
+    <h2>Every live forecast, scored <em>when its window closes</em></h2>
+    <p>Each daily forecast is checked once its 6, 12 or 24 hours have passed, against the storm definition the
+      model was tested on: protons above 10 MeV at or above 10 pfu for three readings in a row. Rows are only ever
+      added.</p>
+    <div class="tally" id="track-tally"></div>
+    <ol class="ledger" id="track-ledger" aria-label="Live forecasts, newest first"></ol>
+    <p class="note" id="track-note"></p>
+  </section>
+
   <footer class="foot">
     <p>A research model, not an official forecast. For alerts, use <a href="https://www.swpc.noaa.gov/">NOAA's Space Weather Prediction Center</a>.</p>
     <p>Data: NOAA SWPC real-time GOES feeds; CLEAR SEP Benchmark Dataset v2.0 (NASA CCMC). Sun, Earth and star maps:
@@ -117,6 +129,6 @@
   </footer>
 </main>
 
-<script type="module" src="assets/app.js?v=f98f960835"></script>
+<script type="module" src="assets/app.js?v=f964b719fd"></script>
 </body>
 </html>

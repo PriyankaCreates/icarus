@@ -172,6 +172,25 @@ h2 em { color: var(--sun); }
 .stat { font: 400 clamp(2.8rem, 5vw, 4.2rem)/1 var(--display) !important; margin: 0 0 0.7rem !important; }
 .stats p:not(.stat) { font-size: 0.98rem; color: var(--ink-2); }
 
+/* ---------- live track record ---------- */
+.tally { display: grid; grid-template-columns: 5.6rem repeat(5, 1fr); margin: 1.4rem 0 1.6rem; border-top: 1px solid var(--rule); font: 400 12px/1 var(--mono); }
+.tally > * { padding: 0.8rem 0; border-bottom: 1px solid var(--rule); }
+.tally .hd { color: var(--ink-3); letter-spacing: 0.08em; text-transform: uppercase; font-size: 10.5px; }
+.tally .h { color: var(--ink-2); }
+.tally .n { font: 400 1.5rem/1 var(--display); color: var(--ink); }
+.tally .n.zero { color: var(--ink-3); }
+.ledger { list-style: none; margin: 0 0 1.2rem; padding: 0; font: 400 12px/1.4 var(--mono); }
+.ledger li { display: grid; grid-template-columns: 9.5rem 4.5rem repeat(3, 1fr); gap: 0.8rem; align-items: baseline; padding: 0.6rem 0; border-bottom: 1px solid var(--rule); }
+.ledger time { color: var(--ink); }
+.ledger .p { color: var(--ink-2); text-align: right; }
+.ledger .o { color: var(--ink-3); }
+.ledger .o b { font-weight: 400; color: var(--ink-2); margin-right: 0.4em; }
+.ledger .o[data-o="hit"] { color: var(--calm); }
+.ledger .o[data-o="all clear"] { color: var(--ink-2); }
+.ledger .o[data-o="miss"], .ledger .o[data-o="false alarm"] { color: var(--warning); }
+.ledger .head { color: var(--ink-3); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; }
+.ledger .empty { display: block; color: var(--ink-2); font-family: var(--text); font-size: 0.98rem; }
+
 .foot { position: relative; z-index: 2; padding: 3rem var(--pad) 4rem; border-top: 1px solid var(--rule); font-size: 0.9rem; color: var(--ink-3); background: var(--bg); }
 .foot p { max-width: 52rem; margin: 0 0 0.5rem; }
 
@@ -187,6 +206,12 @@ h2 em { color: var(--sun); }
   .ch { min-height: 115vh; justify-content: flex-end; padding-bottom: 14vh; }
   .intro { padding-bottom: 9vh; }
   .stats { grid-template-columns: 1fr; }
+  .tally { grid-template-columns: 3.4rem repeat(5, 1fr); font-size: 10.5px; }
+  .tally .hd { font-size: 9px; letter-spacing: 0.04em; }
+  .tally .n { font-size: 1.2rem; }
+  .ledger li { grid-template-columns: repeat(3, 1fr); row-gap: 0.3rem; }
+  .ledger li time { grid-column: span 2; }
+  .ledger .head { display: none !important; }
   .horizons li { grid-template-columns: 5.6rem 1fr 3.4rem; gap: 0.7rem; }
   .sheet { margin: 30vh 0.6rem; padding: 1.5rem 1.1rem; }
 }
