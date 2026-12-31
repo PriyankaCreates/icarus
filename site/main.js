@@ -155,6 +155,12 @@ function replay(rep, scene, today) {
   addEventListener("resize", () => { ch = draw(); if (active) at(+slider.value); });
   new IntersectionObserver(([e]) => { if (!e.isIntersecting && active && !playing) setActive(false); }, { threshold: 0 })
     .observe($("#replay"));
+  // a live copy of the Sun-to-Earth scene beside the controls, drawn only while it is on screen
+  const view = $("#replay-view");
+  if (scene && view) {
+    view.hidden = false;
+    new IntersectionObserver(([e]) => scene.inset(view.querySelector("canvas"), e.isIntersecting), { threshold: 0 }).observe(view);
+  }
 }
 
 function anchors() {

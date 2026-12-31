@@ -10,7 +10,7 @@
 <link rel="preload" href="assets/fonts2/newsreader-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts2/martian-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/tex/sun.jpg" as="image">
-<link rel="stylesheet" href="assets/style.css?v=b876de0746">
+<link rel="stylesheet" href="assets/style.css?v=2c93c76055">
 </head>
 <body class="loading" data-level="calm">
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -85,12 +85,16 @@
     <p class="kicker"><span class="num">05</span> Replay: September 2017</p>
     <h2>A week that went from <em>calm</em> to <em>storm</em> three times</h2>
     <p>Between 4 and 10 September 2017 the Sun produced three big flares (M7.9, X13.3 and X11.8 on NOAA's rescaled
-      scale), and each time protons crossed the storm level within four hours. Play the week and the scene above goes
-      through every level.</p>
+      scale), and each time protons crossed the storm level within four hours. Play the week and the Sun, the proton stream and
+      Earth go through every level, here and in the scene behind the page.</p>
     <div class="replay-controls">
       <button type="button" id="replay-play" aria-pressed="false">Play the week</button>
       <input type="range" id="replay-slider" min="0" max="1" value="0" aria-label="Replay time">
     </div>
+    <figure class="replay-view" id="replay-view" hidden>
+      <canvas aria-hidden="true"></canvas>
+      <figcaption><span>Sun</span><span>Earth</span></figcaption>
+    </figure>
     <p class="readout" id="replay-readout" aria-live="polite"></p>
     <div class="chart-host" id="replay-chart"></div>
     <p class="note">Vertical lines mark storm onsets in NASA's CLEAR list. The forecast pauses while a storm is under
@@ -129,6 +133,6 @@
   </footer>
 </main>
 
-<script type="module" src="assets/app.js?v=f964b719fd"></script>
+<script type="module" src="assets/app.js?v=b13e759215"></script>
 </body>
 </html>
