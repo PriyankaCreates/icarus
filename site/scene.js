@@ -456,6 +456,37 @@ export async function createScene(canvas, { texBase = "assets/tex/", onReady } =
     return { pos: A.pos.lerp(B.pos, u), look: A.look.lerp(B.look, u), fov: A.fov + (B.fov - A.fov) * u };
   }
 
+  // a small second view of the Sun-to-Earth line, copied into a 2D canvas on the page
+  // (used beside the 2017 replay, so the Sun can be watched without scrolling back up)
+  const insetCam = new PerspectiveCamera(22, 2.6, 0.1, 2000);
+  {
+    const mid = SUN.clone().add(EARTH).multiplyScalar(0.5);
+    const along = EARTH.clone().sub(SUN); along.y = 0; along.normalize();
+    const side = new Vector3(-along.z, 0, along.x);
+    insetCam.position.copy(mid).add(side.multiplyScalar(140)).add(new Vector3(0, 18, 0));
+    insetCam.lookAt(mid.clone().add(new Vector3(0, -1, 0)));
+  }
+  let inset = null; // { canvas, ctx, on }
+  function renderInset() {
+    const el = inset.canvas, r = el.getBoundingClientRect();
+    if (r.width < 2 || r.bottom < 0 || r.top > innerHeight) return;
+    const pr = renderer.getPixelRatio();
+    const w = Math.round(r.width), h = Math.round(r.height);
+    const bw = Math.round(w * pr), bh = Math.round(h * pr);
+    if (el.width !== bw || el.height !== bh) { el.width = bw; el.height = bh; }
+    insetCam.aspect = w / h; insetCam.updateProjectionMatrix();
+    corona.quaternion.copy(insetCam.quaternion);
+    flash.quaternion.copy(insetCam.quaternion);
+    renderer.setScissorTest(true);
+    renderer.setViewport(0, 0, w, h); renderer.setScissor(0, 0, w, h);
+    renderer.render(scene, insetCam);
+    inset.ctx.drawImage(canvas, 0, canvas.height - bh, bw, bh, 0, 0, bw, bh);
+    renderer.setScissorTest(false);
+    renderer.setViewport(0, 0, innerWidth, innerHeight);
+    corona.quaternion.copy(camera.quaternion);
+    flash.quaternion.copy(camera.quaternion);
+  }
+
   let t = 0, prev = performance.now(), running = true, first = true;
   document.addEventListener("visibilitychange", () => { running = !document.hidden; prev = performance.now(); });
   function tick() {
@@ -500,6 +531,7 @@ export async function createScene(canvas, { texBase = "assets/tex/", onReady } =
     cme.material.uniforms.uAlpha.value = state.urgency * 0.55 * Math.sin(Math.PI * Math.min(1, ph * 1.05));
     parts.material.uniforms.uTime.value += dt * (0.8 + 1.4 * state.intensity) * (reduced ? 0.2 : 1);
     parts.material.uniforms.uIntensity.value = state.intensity;
+    if (inset?.on) renderInset();
     renderer.render(scene, camera);
   }
   tick();
@@ -507,6 +539,11 @@ export async function createScene(canvas, { texBase = "assets/tex/", onReady } =
 
   return {
     setAnchors(a) { anchors = a; },
+    // show the small Sun-to-Earth view in `el` (a 2D canvas) while `on` is true
+    inset(el, on) {
+      if (!inset || inset.canvas !== el) inset = { canvas: el, ctx: el.getContext("2d"), on: false };
+      inset.on = on;
+    },
     // level: 0 calm, 1 storm possible, 2 storm warning, 3 storm under way
     set({ level = 0, risk = 0, flare = 0 }) {
       const r = Math.max(0, Math.min(risk, 2));

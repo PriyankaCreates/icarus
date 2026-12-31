@@ -167,6 +167,12 @@ h2 em { color: var(--sun); }
 .readout b[data-level="possible"] { color: var(--possible); }
 .readout b[data-level="warning"], .readout b[data-level="storm"] { color: var(--warning); }
 
+.replay-view { position: relative; margin: 1.2rem 0 0.4rem; aspect-ratio: 2.6 / 1; border: 1px solid var(--rule); background: #030407; }
+.replay-view[hidden] { display: none; }
+.replay-view canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.replay-view figcaption { position: absolute; inset: auto 0.8rem 0.55rem; display: flex; justify-content: space-between; pointer-events: none;
+  font: 400 10.5px/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); }
+
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(1rem, 3vw, 2.6rem); margin: 1.2rem 0 1.4rem; }
 .stats > div { border-top: 1px solid var(--rule); padding-top: 1.1rem; }
 .stat { font: 400 clamp(2.8rem, 5vw, 4.2rem)/1 var(--display) !important; margin: 0 0 0.7rem !important; }
