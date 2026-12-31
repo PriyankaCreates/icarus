@@ -175,6 +175,12 @@ or above 10 pfu) and the hours the feed covered (`coverage.csv`), then scores ev
 as a hit, miss, false alarm or all clear (`track.json`, code in `src/sepcast/track.py`). A forecast issued during a
 storm is not scored, and a window the feed did not cover is marked as no data. Records start on 30 December 2026.
 
+Each run also saves its forecast in the JSON format of NASA CCMC's
+[SEP Scoreboard](https://ccmc.gsfc.nasa.gov/scoreboards/sep/) (`scoreboard/forecasts/`, code in
+`src/sepcast/scoreboard.py`): the 6, 12 and 24 hour probabilities of a >10 MeV, 10 pfu storm at Earth, each with an
+all clear. `scripts/upload_scoreboard.py` sends new files to CCMC by anonymous FTP once the repository variable
+`SEPSB_FTP_HOST` is set; until then nothing is sent.
+
 Sun and Earth texture maps are by [Solar System Scope](https://www.solarsystemscope.com/textures/) (CC BY 4.0). The
 typefaces are Instrument Serif, Newsreader and Martian Mono, all under the SIL Open Font License (`docs/assets/fonts2/OFL.txt`).
 

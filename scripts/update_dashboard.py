@@ -4,7 +4,8 @@
     python scripts/update_dashboard.py --protons p.json --xrays x.json   # saved feeds
 
 Writes docs/data/latest.json, docs/data/recent.json and appends one row a day
-to docs/data/history.csv. It also records each storm onset seen in the feed
+to docs/data/history.csv. The same forecast is also saved in the SEP Scoreboard's JSON format under
+scoreboard/forecasts/ (see src/sepcast/scoreboard.py). It also records each storm onset seen in the feed
 (docs/data/storms.csv) and the stretches of time the feed covered
 (docs/data/coverage.csv), and scores every past forecast in docs/data/track.json.
 The GitHub Actions workflow runs this daily.
@@ -19,7 +20,7 @@ import numpy as np
 import pandas as pd
 
 from _common import ROOT
-from sepcast import live, track
+from sepcast import live, scoreboard, track
 from sepcast.labels import HORIZONS
 
 DOCS = ROOT / "docs" / "data"
@@ -87,8 +88,23 @@ def main():
     if latest["issued_utc"] not in hist.read_text():
         with open(hist, "a") as fh:
             fh.write(line + "\n")
-    update_track(live.parse_protons(pr), hist)
+    p5 = live.parse_protons(pr)
+    update_track(p5, hist)
+    write_scoreboard(latest, p5, pr)
     print(json.dumps(latest, indent=1))
+
+
+def write_scoreboard(latest: dict, p5: pd.DataFrame, proton_records) -> None:
+    """Save the forecast as a SEP Scoreboard file (scripts/upload_scoreboard.py sends it to CCMC)."""
+    p10 = p5["p10"].dropna()
+    if p10.empty:
+        return
+    last = (p10.index.max() + pd.Timedelta("5min")).to_pydatetime().replace(tzinfo=timezone.utc)
+    sats = [r.get("satellite") for r in proton_records if r.get("energy") == ">=10 MeV" and r.get("satellite")]
+    sub = scoreboard.build_submission(latest, last, str(sats[-1]) if sats else None)
+    path = scoreboard.write(sub, ROOT / "scoreboard" / "forecasts")
+    if path:
+        print("scoreboard file:", path.relative_to(ROOT))
 
 
 def update_track(p5: pd.DataFrame, hist) -> dict:
