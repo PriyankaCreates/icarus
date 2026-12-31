@@ -5,3 +5,5 @@ __pycache__/
 .pytest_cache/
 *.part
 site/node_modules/
+data/scoreboard/
+results/scoreboard/
