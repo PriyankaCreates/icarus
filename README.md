@@ -195,6 +195,32 @@ all clear. `scripts/upload_scoreboard.py` sends new files to CCMC by anonymous F
 Sun and Earth texture maps are by [Solar System Scope](https://www.solarsystemscope.com/textures/) (CC BY 4.0). The
 typefaces are Instrument Serif, Newsreader and Martian Mono, all under the SIL Open Font License (`docs/assets/fonts2/OFL.txt`).
 
+## Install and use
+
+Version 1.0.0 is the first stable release. To run the saved models on NOAA's live feed:
+
+```bash
+git clone --branch v1.0.0 https://github.com/PriyankaCreates/icarus.git
+cd icarus
+pip install .
+```
+
+```python
+from sepcast import live
+
+# NOAA SWPC's real-time GOES feeds (last 7 days, no key needed)
+p5 = live.parse_protons(live.fetch_json(live.PROTON_URL))
+x5 = live.parse_xrays(live.fetch_json(live.XRAY_URL))
+now = live.latest_features(p5, x5).iloc[[-1]]
+
+for h in (6, 12, 24):
+    m = live.PortableModel(f"models/sepcast_{h}h.json")
+    print(f"{h} h: {m.predict(now)[0]:.1%} chance of a storm starting (warning level {m.threshold:.1%})")
+```
+
+`python scripts/update_dashboard.py` does the same and writes the files the live page reads into `docs/data/`.
+The forecasts are research forecasts. NOAA's Space Weather Prediction Center issues the official alerts.
+
 ## Reproduce
 
 ```bash
@@ -220,6 +246,11 @@ docs/            the live page (GitHub Pages)
 notebooks/       Colab demo
 paper/           research note (Markdown source, PDF and its figures)
 ```
+
+## Cite
+
+If you use Icarus, please cite it with the details in [CITATION.cff](CITATION.cff). GitHub's "Cite this repository"
+button gives the same in APA and BibTeX. Changes between versions are in [CHANGELOG.md](CHANGELOG.md).
 
 ## Data credit
 
