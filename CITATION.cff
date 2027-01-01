@@ -7,6 +7,14 @@ authors:
     given-names: Priyanka
     affiliation: "Birla Institute of Technology and Science, Pilani"
 version: 1.0.0
+doi: 10.5281/zenodo.25863229
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25863229
+    description: "All versions of Icarus"
+  - type: doi
+    value: 10.5281/zenodo.25863230
+    description: "Icarus 1.0.0"
 date-released: 2027-01-01
 license: MIT
 repository-code: "https://github.com/PriyankaCreates/icarus"

@@ -3,6 +3,7 @@
 [![tests](https://github.com/PriyankaCreates/icarus/actions/workflows/tests.yml/badge.svg)](https://github.com/PriyankaCreates/icarus/actions/workflows/tests.yml)
 [![daily forecast](https://github.com/PriyankaCreates/icarus/actions/workflows/daily-forecast.yml/badge.svg)](https://github.com/PriyankaCreates/icarus/actions/workflows/daily-forecast.yml)
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/PriyankaCreates/icarus/blob/main/notebooks/demo.ipynb)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25863229.svg)](https://doi.org/10.5281/zenodo.25863229)
 
 **Live page:** https://priyankacreates.github.io/icarus/ shows today's chance of a storm, refreshed daily from NOAA's real-time GOES feed.
 
@@ -200,7 +201,7 @@ typefaces are Instrument Serif, Newsreader and Martian Mono, all under the SIL O
 Version 1.0.0 is the first stable release. To run the saved models on NOAA's live feed:
 
 ```bash
-git clone --branch v1.0.0 https://github.com/PriyankaCreates/icarus.git
+git clone --branch 1.0.0 https://github.com/PriyankaCreates/icarus.git
 cd icarus
 pip install .
 ```
@@ -249,8 +250,10 @@ paper/           research note (Markdown source, PDF and its figures)
 
 ## Cite
 
-If you use Icarus, please cite it with the details in [CITATION.cff](CITATION.cff). GitHub's "Cite this repository"
-button gives the same in APA and BibTeX. Changes between versions are in [CHANGELOG.md](CHANGELOG.md).
+If you use Icarus, please cite it with the DOI [10.5281/zenodo.25863229](https://doi.org/10.5281/zenodo.25863229),
+which covers every version and always points to the latest. Version 1.0.0 on its own is
+[10.5281/zenodo.25863230](https://doi.org/10.5281/zenodo.25863230). The details are in [CITATION.cff](CITATION.cff), and
+GitHub's "Cite this repository" button gives the same in APA and BibTeX. Changes between versions are in [CHANGELOG.md](CHANGELOG.md).
 
 ## Data credit
 
