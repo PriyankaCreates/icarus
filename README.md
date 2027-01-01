@@ -169,7 +169,18 @@ threshold), storm possible (from half of it), storm warning (at or above it) and
 `cd site && npm install && npm run build`. `python scripts/make_site_data.py` refreshes the replay and the headline
 numbers in `docs/data/`. Without WebGL the page falls back to the same content on a static background.
 
-The page also keeps a live track record. Each daily run adds its forecast to `docs/data/history.csv`, records any
+The site has four pages. The landing page is the scroll story and today's forecast, dated by the forecast's own
+issue time. The Earth there is drawn for the current moment: day and night from the real position of the Sun, the
+Moon at its real phase (its distance is shortened to fit the view), and the view turned towards the visitor's part of
+the world, guessed from the browser's time zone only. The background is the 9,096 stars of the Yale Bright Star
+Catalogue at their true positions, with the plane of the Milky Way, drifting slowly. `record.html` holds the live
+track record and a calendar of every day since 2012 (`python scripts/make_calendar.py` writes
+`docs/data/calendar.json` from the 2012-2025 test). `alerts.html` shows NOAA SWPC's latest official alerts and space
+weather scales, read in the visitor's browser from NOAA's public products, or from `docs/data/noaa.json`, which the
+daily run saves as a fallback. `why.html` explains what proton storms do and what people can do when one is
+forecast, with NOAA as the official source.
+
+The record page keeps a live track record. Each daily run adds its forecast to `docs/data/history.csv`, records any
 storm onsets it sees in the feed (`storms.csv`, the same definition as the tests: three 5-minute readings in a row at
 or above 10 pfu) and the hours the feed covered (`coverage.csv`), then scores every forecast whose window has closed
 as a hit, miss, false alarm or all clear (`track.json`, code in `src/sepcast/track.py`). A forecast issued during a

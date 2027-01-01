@@ -10,21 +10,23 @@
 <link rel="preload" href="assets/fonts2/newsreader-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts2/martian-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/tex/sun.jpg" as="image">
-<link rel="stylesheet" href="assets/style.css?v=2c93c76055">
+<link rel="stylesheet" href="assets/style.css?v=8056061399">
 </head>
-<body class="loading" data-level="calm">
+<body class="loading" data-level="calm" data-page="home">
 <canvas id="sky" aria-hidden="true"></canvas>
 <div class="veil" aria-hidden="true"></div>
 
 <header class="bar">
-  <a class="mark" href="#top">Icarus</a>
-  <p class="nav-level"><i aria-hidden="true"></i><span id="nav-level">…</span></p>
-  <nav>
-    <a href="#today">Today</a>
-    <a href="#week">Week</a>
+  <a class="mark" href="./#top">Icarus</a>
+  <p class="nav-level"><i aria-hidden="true"></i><span id="nav-level">…</span><time class="nav-date" id="nav-date"></time></p>
+  <button type="button" class="menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
+  <nav id="menu">
+    <a href="#today">Forecast</a>
     <a href="#replay">2017</a>
     <a href="#results">Results</a>
-    <a href="#track">Record</a>
+    <a href="record.html">Track record</a>
+    <a href="alerts.html">NOAA alerts</a>
+    <a href="why.html">Why it matters</a>
     <a href="https://github.com/PriyankaCreates/icarus">Code</a>
   </nav>
 </header>
@@ -38,7 +40,7 @@
   <section class="ch intro" id="top" data-shot="intro">
     <p class="kicker">A forecast for solar proton storms</p>
     <h1>Icarus</h1>
-    <p class="standfirst">Every morning a model reads NOAA's live satellite data and estimates the chance that a storm of
+    <p class="standfirst">Every morning Icarus, a machine learning model, reads NOAA's live satellite data and estimates the chance that a storm of
       high-energy protons from the Sun reaches Earth in the next day.</p>
     <p class="today-strip"><a href="#today"><span class="dot" aria-hidden="true"></span><b id="hero-level">…</b>
       <span id="hero-pct">…</span> <em>in the next 24 hours</em></a></p>
@@ -113,26 +115,19 @@
       the simple rule. Method, tables and limits are in the <a href="https://github.com/PriyankaCreates/icarus#results">project README</a>.</p>
   </section>
 
-  <section class="ch sheet track" id="track" data-shot="results">
-    <p class="kicker"><span class="num">07</span> Live track record</p>
-    <h2>Every live forecast, scored <em>when its window closes</em></h2>
-    <p>Each daily forecast is checked once its 6, 12 or 24 hours have passed, against the storm definition the
-      model was tested on: protons above 10 MeV at or above 10 pfu for three readings in a row. Rows are only ever
-      added.</p>
-    <div class="tally" id="track-tally"></div>
-    <ol class="ledger" id="track-ledger" aria-label="Live forecasts, newest first"></ol>
-    <p class="note" id="track-note"></p>
-  </section>
+
 
   <footer class="foot">
     <p>A research model, not an official forecast. For alerts, use <a href="https://www.swpc.noaa.gov/">NOAA's Space Weather Prediction Center</a>.</p>
-    <p>Data: NOAA SWPC real-time GOES feeds; CLEAR SEP Benchmark Dataset v2.0 (NASA CCMC). Sun, Earth and star maps:
-      <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a>, CC BY 4.0, resized.
+    <p>Data: NOAA SWPC real-time GOES feeds; CLEAR SEP Benchmark Dataset v2.0 (NASA CCMC). Sun, Earth and Moon maps:
+      <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a>, CC BY 4.0, resized. Stars: the Yale Bright Star
+      Catalogue, 5th edition (Hoffleit and Warren), from <a href="https://github.com/brettonw/YaleBrightStarCatalog">Bretton Wade's
+      JSON version</a> (MIT licence). Alerts on the NOAA page: <a href="https://www.swpc.noaa.gov/">NOAA Space Weather Prediction Center</a>.
       Type: Instrument Serif, Newsreader and Martian Mono (SIL Open Font License).</p>
     <p>Made by Priyanka Banik. <a href="https://github.com/PriyankaCreates/icarus">Source on GitHub</a>.</p>
   </footer>
 </main>
 
-<script type="module" src="assets/app.js?v=b13e759215"></script>
+<script type="module" src="assets/app.js?v=3854093d89"></script>
 </body>
 </html>
