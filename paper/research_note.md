@@ -2,9 +2,9 @@
 title: "Forecasting the Onset of Solar Proton Storms from Public GOES Data, Scored on Every Storm in the CLEAR Benchmark"
 author: '`Priyanka Banik\thanks{Code, data pipeline and live forecast: \url{https://github.com/PriyankaCreates/icarus}}\\[2pt] \normalsize Birla Institute of Technology and Science, Pilani`{=latex}'
 author-meta: "Priyanka Banik"
-date: "30 December 2026"
+date: "1 January 2027"
 abstract: |
-  I forecast whether a solar proton storm (>10 MeV protons above 10 pfu at geostationary orbit) will start within the next 6, 12 or 24 hours, using only public GOES proton and X-ray data, and score the forecasts on all 263 storms in the operational event list of NASA CCMC's CLEAR SEP Benchmark Dataset (1986--2025). A calibrated gradient-boosted model is compared with simple threshold rules under two tests. When each of the four solar cycles is held out in turn, the 6-hour model warns 189 of 263 storms (72\%) with 9.3 false alarms a year, against 144 storms and 13.0 false alarms for a rule on rising proton flux. Trained strictly on 1986--2011 and tested on 2012--2025, it warns 60 of 77 storms with 5.3 false alarms a year, against 44 and 12.0. At 24 hours the model has no real advantage over the rule. On the same model and data, a shuffled split of hours roughly doubles the true skill statistic (0.62 against 0.30 for a split blocked in time), which matters because several published models are scored that way. Warnings come a median of about two hours before onset. The model runs daily on NOAA's real-time feed.
+  I forecast whether a solar proton storm (>10 MeV protons above 10 pfu at geostationary orbit) will start within the next 6, 12 or 24 hours, using only public GOES proton and X-ray data, and score the forecasts on all 263 storms in the operational event list of NASA CCMC's CLEAR SEP Benchmark Dataset (1986--2025). A calibrated gradient-boosted model is compared with simple threshold rules under two tests. When each of the four solar cycles is held out in turn, the 6-hour model warns 189 of 263 storms (72\%) with 9.3 false alarms a year, against 144 storms and 13.0 false alarms for a rule on rising proton flux. Trained strictly on 1986--2011 and tested on 2012--2025, it warns 60 of 77 storms with 5.3 false alarms a year, against 44 and 12.0. At 24 hours the model has no real advantage over the rule. On the same model and data, a shuffled split of hours roughly doubles the true skill statistic (0.62 against 0.30 for a split blocked in time), which matters because several published models are scored that way. Warnings come a median of about two hours before onset. After isotonic calibration the probabilities match the observed onset rate on the forward test, with a Brier skill score of 0.15 at 6 hours, but they run about a third too high when a whole solar cycle is held out. The model runs daily on NOAA's real-time feed.
 documentclass: article
 fontsize: 11pt
 geometry: margin=1in
@@ -96,6 +96,29 @@ With X-ray features, trained on 1986--2011 and tested on 2012 to March 2020 (36 
 
 ![Calibration of the 24-hour probabilities on 2012 to March 2020. Points are the mean forecast and the observed frequency of storm onset in bins of forecast probability; numbers give the forecast hours in the upper bins. The dashed line is perfect calibration.](figures/reliability_24h.pdf){width=42%}
 
+## Are the probabilities calibrated?
+
+A probability is only useful if it means what it says: of the hours given a 20\% chance, about one in five should be followed by an onset. I checked this on both forward tests with the Brier score (Brier, 1950) and its split into a reliability term and a resolution term (Murphy, 1973). The isotonic map is compared with no calibration at all and with Platt scaling (Platt, 1999), a logistic curve on the log-odds of the model's score. Both maps are fitted on the same out-of-fold predictions from the training years, and the test years are not used. Intervals for the skill scores come from resampling whole 27-day blocks (one solar rotation), because neighbouring hours are not independent.
+
+| Test | Horizon | Raw score | Isotonic | Platt | Best rule (0/1) |
+|:---------------------|:------|------:|------:|------:|------:|
+| Protons only, 2012--2025 | 6 h | $-0.15$ | 0.15 | 0.16 | $-1.15$ |
+| Protons only, 2012--2025 | 12 h | $-0.21$ | 0.11 | 0.12 | $-0.75$ |
+| Protons only, 2012--2025 | 24 h | $-0.32$ | 0.07 | 0.08 | $-0.58$ |
+| With X-rays, 2012--2020 | 6 h | 0.05 | 0.18 | 0.18 | $-1.10$ |
+| With X-rays, 2012--2020 | 12 h | $-0.03$ | 0.14 | 0.14 | $-0.70$ |
+| With X-rays, 2012--2020 | 24 h | $-0.17$ | 0.10 | 0.10 | $-0.51$ |
+
+: Brier skill score against climatology (the training-period base rate) on the two forward tests, trained on 1986--2011. Above zero is better than climatology.
+
+The model's raw scores are far too high. On 2012--2025 their mean at 6 hours is 1.0\%, against an observed onset rate of 0.36\%, because storm hours carry extra weight in training, and uncalibrated they are worse than climatology at almost every horizon. After the isotonic map the mean forecast is close to the observed rate (0.39\% against 0.36\% at 6 hours, 1.42\% against 1.42\% at 24 hours). The skill against climatology is then 0.15 (95\% interval 0.10--0.21) at 6 hours, 0.11 (0.06--0.16) at 12 hours and 0.07 (0.03--0.12) at 24 hours, and with X-rays on 2012--2020 it is 0.18, 0.14 and 0.10. Nearly all of the gain is in the reliability term. The ordering of hours barely changes, so the area under the ROC curve stays at 0.86 at 6 hours with protons only and 0.96 with X-rays.
+
+Platt scaling does slightly better on the protons-only test, by 0.006 to 0.011 in skill measured against the isotonic forecast, but every one of those intervals includes zero, and with X-rays the two are level. So the live forecast keeps isotonic regression. The rules give a yes or a no, not a probability. Read as probabilities of 0 and 1, their Brier scores are much worse than climatology, which says more about a yes-or-no forecast than about the rule.
+
+Figure 5 shows where the probabilities miss. At 6 hours the middle of the range is too high: hours given 10--20\% were followed by an onset 8\% of the time, and hours given 20--35\%, 17\% of the time. At 24 hours the lowest bin is too low, with an onset after 0.75\% of the hours given under 0.5\%. On the held-out cycles, where each cycle is forecast by models trained on the others, the probabilities keep their skill (0.12 at 6 hours, 0.08 at 24 hours) but run high on average: 0.59\% against an observed 0.42\% at 6 hours, and 2.1\% against 1.6\% at 24 hours. The storm rate differs from cycle to cycle, and the map carries over the rate of the cycles it was fitted on.
+
+![Reliability of the hourly probabilities on log axes. (a) 6 hours and (b) 24 hours on 2012--2025, protons only: the model's raw score, after isotonic regression and after Platt scaling. (c) Isotonic probabilities when each of cycles 22 to 24 is held out. Points are the mean forecast and the observed frequency of onset in bins of forecast probability with at least 30 hours; bars are 95\% Wilson intervals. The dashed line is perfect calibration.](figures/calibration.pdf){width=100%}
+
 ## Shuffled splits inflate skill
 
 Several published SEP models are evaluated with random $k$-fold splits of hours or samples. Adjacent hours are nearly identical, so a random split places near-copies of each test hour in the training set. With the same model, features and data (1986 to March 2020, with X-rays, 24-hour horizon), only the split differs:
@@ -107,7 +130,7 @@ Several published SEP models are evaluated with random $k$-fold splits of hours 
 
 : Out-of-fold scores of the 24-hour model under two splits of the same data.
 
-The shuffled split roughly doubles TSS and HSS (Figure 5). Published scores obtained this way are not comparable with scores from a test that is blocked in time.
+The shuffled split roughly doubles TSS and HSS (Figure 6). Published scores obtained this way are not comparable with scores from a test that is blocked in time.
 
 ![Out-of-fold TSS and HSS of the same 24-hour model under a random 5-fold split of hours and under 2-year blocks with a 3-day gap.](figures/split_leakage.pdf){width=50%}
 
@@ -142,10 +165,13 @@ The models, retrained on all hours with X-ray data (1986 to March 2020), are sto
 - **X-rays stop in March 2020** in the archive used here, so the X-ray result rests on 36 test storms.
 - **The cycle hold-out trains on the future** for cycles 22 to 24. The strictly forward test, on 77 storms, does not.
 - **No skill at 24 hours** over the rising-flux rule in the larger test.
+- **Probabilities drift with the storm rate.** When a whole cycle is held out they run about a third too high, so the calibration map needs refitting as cycle 25 data come in.
 
 # References
 
 Bloomfield, D. S., Higgins, P. A., McAteer, R. T. J. and Gallagher, P. T. (2012). Toward reliable benchmarking of solar flare forecasting methods. *The Astrophysical Journal Letters*, 747(2), L41.
+
+Brier, G. W. (1950). Verification of forecasts expressed in terms of probability. *Monthly Weather Review*, 78(1), 1--3.
 
 Kasapis, S., Hosseinzadeh, P., Whitman, K., Egeland, R., et al. (2026). Review of machine learning models for solar energetic particle prediction. arXiv:2606.19539.
 
@@ -153,7 +179,11 @@ Ke, G., Meng, Q., Finley, T., Wang, T., Chen, W., Ma, W., Ye, Q. and Liu, T.-Y. 
 
 Laurenza, M., Cliver, E. W., Hewitt, J., Storini, M., Ling, A. G., Balch, C. C. and Kaiser, M. L. (2009). A technique for short-term warning of solar energetic particle events based on flare location, flare size, and evidence of particle escape. *Space Weather*, 7. doi:10.1029/2007SW000379.
 
+Murphy, A. H. (1973). A new vector partition of the probability score. *Journal of Applied Meteorology*, 12(4), 595--600.
+
 Núñez, M. (2011). Predicting solar energetic proton events (E > 10 MeV). *Space Weather*, 9. doi:10.1029/2010SW000640.
+
+Platt, J. C. (1999). Probabilistic outputs for support vector machines and comparisons to regularized likelihood methods. In *Advances in Large Margin Classifiers*, MIT Press, 61--74.
 
 Whitman, K. (2026). Documentation for the CLEAR SEP Benchmark Dataset, version 2.0. NASA Community Coordinated Modeling Center. \url{https://ccmc.gsfc.nasa.gov/swxcoe/clear/benchmark.php}.
 
