@@ -11,6 +11,7 @@ import matplotlib
 matplotlib.use("Agg")
 from matplotlib import font_manager
 import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
 
 import make_figures as mf
@@ -33,6 +34,38 @@ plt.rcParams.update({
 })
 
 
+def calibration(rel, crel, fname):
+    """Reliability on log axes: (a) 6 h and (b) 24 h on the 2012-2025 test, raw score against
+    isotonic and Platt; (c) the held-out cycles. Bars are 95% Wilson intervals."""
+    fig, axes = plt.subplots(1, 3, figsize=(9.6, 3.4), sharey=True)
+    lim = (4e-4, 1)
+    styles = {"Raw model score": dict(color="#9a9a9a", marker="s", ls=":", label="raw score"),
+              "Isotonic (used by Icarus)": dict(color="#000000", marker="o", ls="-", label="isotonic"),
+              "Platt scaling": dict(color="#555555", marker="^", ls="--", label="Platt")}
+    t = rel[rel.test == "protons only, 2012-2025"]
+    panels = [(axes[0], t[t.horizon_h == 6], "forecast"), (axes[1], t[t.horizon_h == 24], "forecast")]
+    for ax, df, key in panels:
+        for name, st in styles.items():
+            r = df[(df[key] == name) & (df.n >= 30)]
+            ax.errorbar(r.mean_forecast, r.observed, yerr=[r.observed - r.obs_lo, r.obs_hi - r.observed],
+                        lw=1.3, ms=5, mec="white", mew=0.8, capsize=0, elinewidth=0.8, **st)
+    for h, st in ((6, dict(color="#000000", marker="o", ls="-", label="6 h")),
+                  (24, dict(color="#777777", marker="D", ls="--", label="24 h"))):
+        r = crel[(crel.horizon_h == h) & (crel.n >= 30) & (crel.observed > 0)]
+        axes[2].errorbar(r.mean_forecast, r.observed, yerr=[r.observed - r.obs_lo, r.obs_hi - r.observed],
+                         lw=1.3, ms=5, mec="white", mew=0.8, capsize=0, elinewidth=0.8, **st)
+    for k, ax in enumerate(axes):
+        ax.plot(lim, lim, color="#8a8a8a", lw=0.9, ls=(0, (4, 3)), zorder=0)
+        ax.set_xscale("log"); ax.set_yscale("log"); ax.set_xlim(*lim); ax.set_ylim(*lim)
+        ax.set_xlabel("Forecast probability")
+        ax.grid(True, which="major", lw=0.5)
+        ax.text(0.04, 0.95, "(" + "abc"[k] + ")", transform=ax.transAxes, va="top", fontsize=10)
+        ax.legend(loc="lower right", frameon=False, fontsize=8, handlelength=2.2)
+    axes[0].set_ylabel("Observed frequency of onset")
+    fig.tight_layout()
+    fig.savefig(mf.FIG / fname); plt.close(fig)
+
+
 def main():
     mf.FIG.mkdir(parents=True, exist_ok=True)
     RES = mf.RES
@@ -46,6 +79,9 @@ def main():
     mf.timeline(d, ev, full, "2017-09-01", "2017-09-15", "sept_2017.pdf", "")
     mf.reliability(preds, None, "reliability_24h.pdf")
     mf.leakage(pd.read_csv(RES / "split_leakage.csv"), "split_leakage.pdf")
+    if (RES / "calibration_reliability.csv").exists():
+        calibration(pd.read_csv(RES / "calibration_reliability.csv"),
+                    pd.read_csv(RES / "calibration_cycles_reliability.csv"), "calibration.pdf")
     print("paper figures written to", mf.FIG)
 
 
