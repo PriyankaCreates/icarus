@@ -66,6 +66,43 @@ def calibration(rel, crel, fname):
     fig.savefig(mf.FIG / fname); plt.close(fig)
 
 
+def strength(res, storms, fname):
+    """(a) S2 and (b) S3 skill against climatology by forecast time, each cycle held out;
+    (c) forecast against actual peak 3 hours after onset, ridge regression with X-rays."""
+    fig, axes = plt.subplots(1, 3, figsize=(9.6, 3.3))
+    leads = ["before onset", "onset + 1 h", "onset + 3 h"]
+    x = np.arange(3)
+    lines = [("with X-rays", "logistic", dict(color="#000000", marker="o", ls="-", label="model, X-rays")),
+             ("protons only", "logistic", dict(color="#777777", marker="s", ls="--", label="model, protons only")),
+             ("with X-rays", "big flare", dict(color="#444444", marker="^", ls=":", label="big flare")),
+             ("with X-rays", "peak so far", dict(color="#aaaaaa", marker="D", ls="-.", label="peak so far"))]
+    for ax, target in ((axes[0], "S2 (100 pfu)"), (axes[1], "S3 (1,000 pfu)")):
+        for j, (fs, fc, st) in enumerate(lines):
+            r = res[(res.features == fs) & (res.forecast == fc) & (res.target == target)].set_index("lead").reindex(leads)
+            ax.errorbar(x + (j - 1.5) * 0.07, r.BSS, yerr=[r.BSS - r.BSS_lo, r.BSS_hi - r.BSS], lw=1.3, ms=5, mec="white", mew=0.8,
+                        capsize=0, elinewidth=0.8, **st)
+        ax.axhline(0, color="#8a8a8a", lw=0.9, ls=(0, (4, 3)), zorder=0)
+        ax.set_xticks(x, ["before\nonset", "onset\n+ 1 h", "onset\n+ 3 h"])
+        ax.set_xlim(-0.3, 2.3); ax.set_ylim(-0.15, 0.65)
+        ax.grid(True, axis="y", lw=0.5)
+    axes[0].set_ylabel("Brier skill score")
+    axes[0].legend(loc="upper left", frameon=False, fontsize=7.5, handlelength=2.2)
+    r = storms
+    axes[2].scatter(r.log_peak, r.pred, s=12, color="#000000", alpha=0.6, lw=0)
+    axes[2].plot([1, 4.7], [1, 4.7], color="#8a8a8a", lw=0.9, ls=(0, (4, 3)))
+    axes[2].set_xlim(0.9, 4.7); axes[2].set_ylim(0.9, 4.7)
+    ticks = [1, 2, 3, 4]
+    axes[2].set_xticks(ticks, [f"$10^{t}$" for t in ticks]); axes[2].set_yticks(ticks, [f"$10^{t}$" for t in ticks])
+    axes[2].set_xlabel("Actual peak (pfu)"); axes[2].set_ylabel("Forecast peak (pfu)")
+    axes[2].grid(True, lw=0.5)
+    for k, ax in enumerate(axes):
+        ax.text(0.04 if k < 2 else 0.04, 0.95, "(" + "abc"[k] + ")", transform=ax.transAxes, va="top", fontsize=10,
+                ha="left" if k == 2 else "left")
+    axes[0].texts[-1].set_position((0.90, 0.95)); axes[1].texts[-1].set_position((0.90, 0.95))
+    fig.tight_layout()
+    fig.savefig(mf.FIG / fname); plt.close(fig)
+
+
 def main():
     mf.FIG.mkdir(parents=True, exist_ok=True)
     RES = mf.RES
@@ -82,6 +119,8 @@ def main():
     if (RES / "calibration_reliability.csv").exists():
         calibration(pd.read_csv(RES / "calibration_reliability.csv"),
                     pd.read_csv(RES / "calibration_cycles_reliability.csv"), "calibration.pdf")
+    if (RES / "strength_peak_storms.csv").exists():
+        strength(pd.read_csv(RES / "strength.csv"), pd.read_csv(RES / "strength_peak_storms.csv"), "strength.pdf")
     print("paper figures written to", mf.FIG)
 
 
