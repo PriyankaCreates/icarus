@@ -91,6 +91,7 @@ def main():
     p5 = live.parse_protons(pr)
     update_track(p5, hist)
     write_scoreboard(latest, p5, pr)
+    update_noaa()
     print(json.dumps(latest, indent=1))
 
 
@@ -105,6 +106,26 @@ def write_scoreboard(latest: dict, p5: pd.DataFrame, proton_records) -> None:
     path = scoreboard.write(sub, ROOT / "scoreboard" / "forecasts")
     if path:
         print("scoreboard file:", path.relative_to(ROOT))
+
+
+NOAA_PRODUCTS = "https://services.swpc.noaa.gov/products/"
+
+
+def update_noaa() -> None:
+    """Save NOAA SWPC's latest alerts and space weather scales to docs/data/noaa.json, for the alerts page to fall
+    back on when a visitor's browser cannot reach NOAA. A failure here never stops the forecast."""
+    try:
+        alerts = live.fetch_json(NOAA_PRODUCTS + "alerts.json")
+        scales = live.fetch_json(NOAA_PRODUCTS + "noaa-scales.json")
+        if not isinstance(alerts, list) or not isinstance(scales, dict):
+            return
+        alerts = sorted(alerts, key=lambda a: str(a.get("issue_datetime", "")), reverse=True)[:40]
+        out = {"fetched_utc": pd.Timestamp.now(tz="UTC").strftime("%Y-%m-%dT%H:%MZ"),
+               "source": "NOAA Space Weather Prediction Center, https://www.swpc.noaa.gov/",
+               "alerts": alerts, "scales": scales}
+        (DOCS / "noaa.json").write_text(json.dumps(out, indent=1))
+    except Exception as err:  # noqa: BLE001
+        print("NOAA alerts not saved:", err)
 
 
 def update_track(p5: pd.DataFrame, hist) -> dict:

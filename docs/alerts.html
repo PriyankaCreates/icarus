@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NOAA alerts · Icarus</title>
+<meta name="description" content="NOAA Space Weather Prediction Center's latest official space weather alerts, with credit to NOAA.">
+<meta name="theme-color" content="#030407">
+<link rel="preload" href="assets/fonts2/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts2/newsreader-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts2/martian-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/style.css?v=8056061399">
+</head>
+<body class="page no-webgl" data-level="calm" data-page="alerts">
+<div class="veil" aria-hidden="true"></div>
+
+<header class="bar">
+  <a class="mark" href="./#top">Icarus</a>
+  <p class="nav-level"><i aria-hidden="true"></i><span id="nav-level">…</span><time class="nav-date" id="nav-date"></time></p>
+  <button type="button" class="menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
+  <nav id="menu">
+    <a href="./#today">Forecast</a>
+    <a href="./#replay">2017</a>
+    <a href="./#results">Results</a>
+    <a href="record.html">Track record</a>
+    <a href="alerts.html" aria-current="page">NOAA alerts</a>
+    <a href="why.html">Why it matters</a>
+    <a href="https://github.com/PriyankaCreates/icarus">Code</a>
+  </nav>
+</header>
+
+<main>
+  <section class="page-head">
+    <p class="kicker">Official alerts</p>
+    <h1 class="page-title">What NOAA's forecasters say <em>right now</em></h1>
+    <p class="standfirst">Icarus is a research forecast. The official source of space weather alerts is NOAA's Space Weather
+      Prediction Center, and its latest alerts appear here as it issues them.</p>
+  </section>
+
+  <section class="ch sheet" id="noaa">
+    <p class="kicker"><span class="num">01</span> NOAA space weather scales, now</p>
+    <div class="scales" id="noaa-scales"></div>
+    <p class="kicker noaa-sub"><span class="num">02</span> Alerts, warnings and watches, last three days</p>
+    <ol class="alerts" id="noaa-alerts" aria-live="polite"><li class="empty">Loading NOAA's latest alerts…</li></ol>
+    <p class="note" id="noaa-asof"></p>
+    <p class="note">Data: <a href="https://www.swpc.noaa.gov/">NOAA Space Weather Prediction Center</a>, shown as issued,
+      without edits. Read in your browser from NOAA's public data service, or from the copy this site saves each day
+      when that is not reachable. For decisions, use NOAA's own alerts.</p>
+  </section>
+
+  <footer class="foot">
+    <p>A research model, not an official forecast. For alerts, use <a href="https://www.swpc.noaa.gov/">NOAA's Space Weather Prediction Center</a>.</p>
+    <p>Data: NOAA SWPC real-time GOES feeds; CLEAR SEP Benchmark Dataset v2.0 (NASA CCMC). Sun, Earth and Moon maps:
+      <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a>, CC BY 4.0, resized. Stars: the Yale Bright Star
+      Catalogue, 5th edition (Hoffleit and Warren), from <a href="https://github.com/brettonw/YaleBrightStarCatalog">Bretton Wade's
+      JSON version</a> (MIT licence). Alerts on the NOAA page: <a href="https://www.swpc.noaa.gov/">NOAA Space Weather Prediction Center</a>.
+      Type: Instrument Serif, Newsreader and Martian Mono (SIL Open Font License).</p>
+    <p>Made by Priyanka Banik. <a href="https://github.com/PriyankaCreates/icarus">Source on GitHub</a>.</p>
+  </footer>
+</main>
+
+<script type="module" src="assets/app.js?v=3854093d89"></script>
+</body>
+</html>

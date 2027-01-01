@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Why it matters · Icarus</title>
+<meta name="description" content="What solar proton storms do, who they reach, and what people can do when one is forecast.">
+<meta name="theme-color" content="#030407">
+<link rel="preload" href="assets/fonts2/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts2/newsreader-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts2/martian-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/style.css?v=8056061399">
+</head>
+<body class="page no-webgl" data-level="calm" data-page="why">
+<div class="veil" aria-hidden="true"></div>
+
+<header class="bar">
+  <a class="mark" href="./#top">Icarus</a>
+  <p class="nav-level"><i aria-hidden="true"></i><span id="nav-level">…</span><time class="nav-date" id="nav-date"></time></p>
+  <button type="button" class="menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
+  <nav id="menu">
+    <a href="./#today">Forecast</a>
+    <a href="./#replay">2017</a>
+    <a href="./#results">Results</a>
+    <a href="record.html">Track record</a>
+    <a href="alerts.html">NOAA alerts</a>
+    <a href="why.html" aria-current="page">Why it matters</a>
+    <a href="https://github.com/PriyankaCreates/icarus">Code</a>
+  </nav>
+</header>
+
+<main>
+  <section class="page-head">
+    <p class="kicker">Why it matters</p>
+    <h1 class="page-title">What a proton storm <em>does</em></h1>
+    <p class="standfirst">A solar proton storm is a flood of high-energy protons from an eruption on the Sun. It is mostly a
+      danger in space and high above the poles, and the aim of Icarus is to give hours of warning with few false alarms.</p>
+  </section>
+
+  <section class="ch sheet why">
+    <p class="kicker"><span class="num">01</span> The storm</p>
+    <h2>Protons at a good fraction of the speed of light</h2>
+    <p>A large magnetic eruption on the Sun, often a coronal mass ejection with a solar flare, can accelerate protons so
+      fast that they cross the 150 million kilometres to Earth in tens of minutes. NOAA declares a solar radiation storm
+      when protons above 10 MeV reach 10 particle flux units at its GOES satellites, and a storm can last from hours to
+      days.</p>
+    <table class="scale-table">
+      <thead><tr><th>Level</th><th>Protons above 10 MeV</th><th>What NOAA lists</th><th>How often</th></tr></thead>
+      <tbody>
+        <tr><td>S1 Minor</td><td>10</td><td>Minor effects on HF radio in the polar regions</td><td>about 50 a cycle</td></tr>
+        <tr><td>S2 Moderate</td><td>100</td><td>Higher radiation risk for passengers and crew of high-flying aircraft at high latitudes; occasional upsets in satellites</td><td>about 25</td></tr>
+        <tr><td>S3 Strong</td><td>1,000</td><td>Astronauts advised to avoid spacewalks; satellite upsets and solar panel losses likely; poor HF radio near the poles</td><td>about 10</td></tr>
+        <tr><td>S4 Severe</td><td>10,000</td><td>Unavoidable hazard to astronauts on spacewalks; HF radio blackout near the poles</td><td>about 3</td></tr>
+        <tr><td>S5 Extreme</td><td>100,000</td><td>High hazard to astronauts on spacewalks; satellites may be lost</td><td>fewer than 1</td></tr>
+      </tbody>
+    </table>
+    <p class="note">Flux in particle flux units (protons per cm² per second per steradian). A solar cycle lasts about 11 years.
+      Source: NOAA SWPC space weather scales.</p>
+  </section>
+
+  <section class="ch sheet why">
+    <p class="kicker"><span class="num">02</span> Who it reaches</p>
+    <h2>Astronauts, satellites and polar flights</h2>
+    <ul class="why-list">
+      <li><b>Astronauts.</b> Energetic protons pass deep into whatever they hit, including human cells, so spacewalks and
+        missions beyond Earth's magnetic field are most exposed.</li>
+      <li><b>Satellites.</b> The same protons upset memory and electronics, add noise to cameras and wear down solar panels.</li>
+      <li><b>Polar flights.</b> Protons follow the magnetic field down near the poles, raising the radiation dose at
+        cruising altitude and absorbing the HF radio that polar routes depend on.</li>
+      <li><b>On the ground.</b> NOAA's scale lists no effects for people on the ground: the atmosphere and the magnetic
+        field stop the protons first.</li>
+    </ul>
+    <p>Auroras come mostly from a different event, a geomagnetic storm, when a cloud of solar plasma strikes Earth's
+      magnetic field. The same eruption often brings both, so a proton storm can come a day or so before an aurora night.</p>
+    <p>On 10 September 2017 an X-class flare sent protons above 10 MeV to about 1,400 pfu at GOES within hours, a strong
+      (S3) storm. The 2017 replay on the forecast page steps through that week.</p>
+  </section>
+
+  <section class="ch sheet why">
+    <p class="kicker"><span class="num">03</span> If a storm is forecast</p>
+    <h2>What people in the way can do</h2>
+    <p class="caution">Icarus is a research forecast, not an official warning. Before acting, check the alerts from
+      <a href="https://www.swpc.noaa.gov/">NOAA's Space Weather Prediction Center</a>, shown on the
+      <a href="alerts.html">NOAA alerts</a> page.</p>
+    <ul class="why-list">
+      <li><b>Crews in space</b> can put off spacewalks and wait in the best-shielded part of their spacecraft.</li>
+      <li><b>Airlines</b> can move polar flights to lower latitudes or lower altitudes.</li>
+      <li><b>Satellite operators</b> can delay manoeuvres and put sensitive instruments into a safe mode.</li>
+      <li><b>Everyone else</b> needs to do nothing; on the ground you are protected.</li>
+    </ul>
+    <p>Icarus aims to give these people hours of notice, with few enough false alarms that a warning is worth acting on.</p>
+  </section>
+
+  <section class="ch sheet why">
+    <p class="kicker"><span class="num">04</span> The sky behind the scene</p>
+    <h2>The real stars, and a <em>moving</em> Sun</h2>
+    <p>The stars behind the Sun and Earth on the forecast page are the 9,096 stars of the Yale Bright Star Catalogue, at
+      their true positions and colours, with the band of the Milky Way along the plane of our galaxy. The sky drifts
+      slowly to suggest that the Sun, carrying Earth and the other planets, travels around the centre of the galaxy at
+      about 230 kilometres a second. One lap takes roughly 230 million years, so the real stars barely shift in a human
+      lifetime; the drift is sped up a great deal.</p>
+  </section>
+
+  <footer class="foot">
+    <p>A research model, not an official forecast. For alerts, use <a href="https://www.swpc.noaa.gov/">NOAA's Space Weather Prediction Center</a>.</p>
+    <p>Data: NOAA SWPC real-time GOES feeds; CLEAR SEP Benchmark Dataset v2.0 (NASA CCMC). Sun, Earth and Moon maps:
+      <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a>, CC BY 4.0, resized. Stars: the Yale Bright Star
+      Catalogue, 5th edition (Hoffleit and Warren), from <a href="https://github.com/brettonw/YaleBrightStarCatalog">Bretton Wade's
+      JSON version</a> (MIT licence). Alerts on the NOAA page: <a href="https://www.swpc.noaa.gov/">NOAA Space Weather Prediction Center</a>.
+      Type: Instrument Serif, Newsreader and Martian Mono (SIL Open Font License).</p>
+    <p>Made by Priyanka Banik. <a href="https://github.com/PriyankaCreates/icarus">Source on GitHub</a>.</p>
+  </footer>
+</main>
+
+<script type="module" src="assets/app.js?v=3854093d89"></script>
+</body>
+</html>
