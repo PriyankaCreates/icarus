@@ -4,7 +4,7 @@ author: '`Priyanka Banik\thanks{Code, data pipeline and live forecast: \url{http
 author-meta: "Priyanka Banik"
 date: "1 January 2027"
 abstract: |
-  I forecast whether a solar proton storm (>10 MeV protons above 10 pfu at geostationary orbit) will start within the next 6, 12 or 24 hours, using only public GOES proton and X-ray data, and score the forecasts on all 263 storms in the operational event list of NASA CCMC's CLEAR SEP Benchmark Dataset (1986--2025). A calibrated gradient-boosted model is compared with simple threshold rules under two tests. When each of the four solar cycles is held out in turn, the 6-hour model warns 189 of 263 storms (72\%) with 9.3 false alarms a year, against 144 storms and 13.0 false alarms for a rule on rising proton flux. Trained strictly on 1986--2011 and tested on 2012--2025, it warns 60 of 77 storms with 5.3 false alarms a year, against 44 and 12.0. At 24 hours the model has no real advantage over the rule. On the same model and data, a shuffled split of hours roughly doubles the true skill statistic (0.62 against 0.30 for a split blocked in time), which matters because several published models are scored that way. Warnings come a median of about two hours before onset. After isotonic calibration the probabilities match the observed onset rate on the forward test, with a Brier skill score of 0.15 at 6 hours, but they run about a third too high when a whole solar cycle is held out. The model runs daily on NOAA's real-time feed.
+  I forecast whether a solar proton storm (>10 MeV protons above 10 pfu at geostationary orbit) will start within the next 6, 12 or 24 hours, using only public GOES proton and X-ray data, and score the forecasts on all 263 storms in the operational event list of NASA CCMC's CLEAR SEP Benchmark Dataset (1986--2025). A calibrated gradient-boosted model is compared with simple threshold rules under two tests. When each of the four solar cycles is held out in turn, the 6-hour model warns 189 of 263 storms (72\%) with 9.3 false alarms a year, against 144 storms and 13.0 false alarms for a rule on rising proton flux. Trained strictly on 1986--2011 and tested on 2012--2025, it warns 60 of 77 storms with 5.3 false alarms a year, against 44 and 12.0. At 24 hours the model has no real advantage over the rule. On the same model and data, a shuffled split of hours roughly doubles the true skill statistic (0.62 against 0.30 for a split blocked in time), which matters because several published models are scored that way. Warnings come a median of about two hours before onset. After isotonic calibration the probabilities match the observed onset rate on the forward test, with a Brier skill score of 0.15 at 6 hours, but they run about a third too high when a whole solar cycle is held out. For how strong a storm gets, a logistic model with X-ray features, three hours after onset, has a Brier skill score of 0.45 for whether the peak reaches 1,000 pfu, against 0.28 for the size of the recent flare alone. With protons alone it does no better than the peak so far. The model runs daily on NOAA's real-time feed.
 documentclass: article
 fontsize: 11pt
 geometry: margin=1in
@@ -119,6 +119,29 @@ Figure 5 shows where the probabilities miss. At 6 hours the middle of the range 
 
 ![Reliability of the hourly probabilities on log axes. (a) 6 hours and (b) 24 hours on 2012--2025, protons only: the model's raw score, after isotonic regression and after Platt scaling. (c) Isotonic probabilities when each of cycles 22 to 24 is held out. Points are the mean forecast and the observed frequency of onset in bins of forecast probability with at least 30 hours; bars are 95\% Wilson intervals. The dashed line is perfect calibration.](figures/calibration.pdf){width=100%}
 
+## How strong will a storm get?
+
+Knowing that a storm is coming is half of what an operator needs. The other half is how strong it will be, because NOAA's S1 storm at 10 pfu and an S3 storm at 1,000 pfu call for different actions. Of the 263 storms, 114 reach 100 pfu (S2) and 43 reach 1,000 pfu (S3). The median peak comes 7 hours after onset, so even a forecast made after onset is useful.
+
+For every storm I forecast three things from GOES data alone: whether the >10 MeV peak reaches 100 pfu, whether it reaches 1,000 pfu, and the peak itself. Each is forecast at three times: the last full hour before onset, and 1 and 3 hours after onset. Each solar cycle is held out in turn, as in Section 4.1. With protons only this covers all 263 storms; with X-rays it covers the 222 storms of cycles 22 to 24 that have X-ray data. There are far fewer storms than hours, so the models are small: logistic regression on standardised features with a ridge penalty, and a shallow gradient-boosted model. Two simple forecasts set the bar. *Peak so far* is a logistic curve on the highest >10 MeV level of the last 6 hours. *Big flare* is a logistic curve on the largest X-ray flare of the last 24 hours, the old rule of thumb that bigger flares bring bigger storms (Kahler, 1982). Intervals come from resampling storms.
+
+| Forecast time | Target | Peak so far | Big flare | Model, protons only | Model, X-rays |
+|:--------------|:-------|------:|------:|------:|------:|
+| Before onset | S2 (100 pfu) | $-0.02$ | 0.12 | 0.09 | 0.19 |
+| Before onset | S3 (1,000 pfu) | 0.03 | 0.10 | 0.08 | 0.14 |
+| Onset + 1 h | S2 (100 pfu) | 0.23 | 0.23 | 0.23 | 0.35 |
+| Onset + 1 h | S3 (1,000 pfu) | 0.13 | 0.26 | 0.12 | 0.27 |
+| Onset + 3 h | S2 (100 pfu) | 0.44 | 0.25 | 0.42 | 0.49 |
+| Onset + 3 h | S3 (1,000 pfu) | 0.27 | 0.28 | 0.30 | 0.45 |
+
+: Brier skill score against climatology for whether a storm's peak reaches S2 or S3, each solar cycle held out. The models are logistic regression. The simple forecasts and the X-ray model are scored on the 222 storms with X-ray data; the protons-only model on all 263.
+
+With X-rays, the model beats both simple forecasts at every time (Figure 6), but the margin is only clear in two places. One hour after onset, for S2, its skill is 0.15 higher than the better simple forecast (95\% interval 0.05--0.25). Three hours after onset, for S3, it is 0.23 higher (0.10--0.37), with an area under the ROC curve of 0.90. Before onset the model's advantage over the flare size alone, 0.04 to 0.07, is within the noise. With protons only, the model does no better than the peak so far once the storm has begun. The gradient-boosted model is worse than logistic regression in almost every case, which is what one expects from a few hundred examples.
+
+The peak itself is harder. Three hours after onset, ridge regression with X-rays misses the peak by 0.38 decades on average, a factor of about 2.4, and gets 75\% of storms within a factor of 3. Multiplying the peak so far by the training storms' typical growth does almost as well (0.41 decades). Before onset the error is 0.61 decades, against 0.71 for always forecasting the typical peak. The largest storms are forecast too low: of the 9 above 10,000 pfu, the forecast made 3 hours after onset was below 5,000 pfu for 7.
+
+![Storm strength with each solar cycle held out. (a) Brier skill score for a peak of at least 100 pfu and (b) at least 1,000 pfu, by forecast time, for the logistic model with and without X-rays and for the two simple forecasts; bars are 95\% intervals from resampling storms. (c) Forecast against actual peak 3 hours after onset, ridge regression with X-rays, for the 222 storms of cycles 22 to 24. The dashed line is a perfect forecast.](figures/strength.pdf){width=100%}
+
 ## Shuffled splits inflate skill
 
 Several published SEP models are evaluated with random $k$-fold splits of hours or samples. Adjacent hours are nearly identical, so a random split places near-copies of each test hour in the training set. With the same model, features and data (1986 to March 2020, with X-rays, 24-hour horizon), only the split differs:
@@ -130,7 +153,7 @@ Several published SEP models are evaluated with random $k$-fold splits of hours 
 
 : Out-of-fold scores of the 24-hour model under two splits of the same data.
 
-The shuffled split roughly doubles TSS and HSS (Figure 6). Published scores obtained this way are not comparable with scores from a test that is blocked in time.
+The shuffled split roughly doubles TSS and HSS (Figure 7). Published scores obtained this way are not comparable with scores from a test that is blocked in time.
 
 ![Out-of-fold TSS and HSS of the same 24-hour model under a random 5-fold split of hours and under 2-year blocks with a 3-day gap.](figures/split_leakage.pdf){width=50%}
 
@@ -165,6 +188,7 @@ The models, retrained on all hours with X-ray data (1986 to March 2020), are sto
 - **X-rays stop in March 2020** in the archive used here, so the X-ray result rests on 36 test storms.
 - **The cycle hold-out trains on the future** for cycles 22 to 24. The strictly forward test, on 77 storms, does not.
 - **No skill at 24 hours** over the rising-flux rule in the larger test.
+- **Storm strength rests on few storms**: 222 with X-rays and 43 at S3, and the largest storms are forecast too low. The strength forecasts are not yet part of the live forecast.
 - **Probabilities drift with the storm rate.** When a whole cycle is held out they run about a third too high, so the calibration map needs refitting as cycle 25 data come in.
 
 # References
@@ -172,6 +196,8 @@ The models, retrained on all hours with X-ray data (1986 to March 2020), are sto
 Bloomfield, D. S., Higgins, P. A., McAteer, R. T. J. and Gallagher, P. T. (2012). Toward reliable benchmarking of solar flare forecasting methods. *The Astrophysical Journal Letters*, 747(2), L41.
 
 Brier, G. W. (1950). Verification of forecasts expressed in terms of probability. *Monthly Weather Review*, 78(1), 1--3.
+
+Kahler, S. W. (1982). The role of the big flare syndrome in correlations of solar energetic proton fluxes and associated microwave burst parameters. *Journal of Geophysical Research*, 87(A5), 3439--3448.
 
 Kasapis, S., Hosseinzadeh, P., Whitman, K., Egeland, R., et al. (2026). Review of machine learning models for solar energetic particle prediction. arXiv:2606.19539.
 
