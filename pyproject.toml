@@ -1,13 +1,25 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "sepcast"
-version = "0.1.0"
+version = "1.0.0"
 description = "Forecasting solar energetic particle storms from GOES proton and X-ray data"
+readme = "README.md"
+authors = [{ name = "Priyanka Banik" }]
 requires-python = ">=3.10"
 license = { text = "MIT" }
+keywords = ["space weather", "solar energetic particles", "proton storms", "GOES", "forecasting"]
 dependencies = ["numpy>=1.26", "pandas>=2.1", "lightgbm>=4.3"]
 
 [project.optional-dependencies]
 research = ["scikit-learn>=1.4", "pyarrow>=14", "matplotlib>=3.8"]
+
+[project.urls]
+Homepage = "https://priyankacreates.github.io/icarus/"
+Source = "https://github.com/PriyankaCreates/icarus"
+Changelog = "https://github.com/PriyankaCreates/icarus/blob/main/CHANGELOG.md"
 
 [tool.setuptools.packages.find]
 where = ["src"]

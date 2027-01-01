@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use Icarus, please cite it as below."
+title: "Icarus: forecasting the onset of solar proton storms from public GOES data"
+type: software
+authors:
+  - family-names: Banik
+    given-names: Priyanka
+    affiliation: "Birla Institute of Technology and Science, Pilani"
+version: 1.0.0
+date-released: 2027-01-01
+license: MIT
+repository-code: "https://github.com/PriyankaCreates/icarus"
+url: "https://priyankacreates.github.io/icarus/"
+abstract: >-
+  Forecasts whether a solar proton storm (protons above 10 MeV crossing 10 pfu at
+  geostationary orbit) will start within the next 6, 12 or 24 hours, using only public
+  GOES proton and X-ray data, scored on all 263 storms in NASA CCMC's CLEAR SEP
+  Benchmark event list (1986 to 2025). Includes a calibrated gradient-boosted model,
+  simple baselines, a daily live forecast from NOAA's real-time feed and a research note.
+keywords:
+  - space weather
+  - solar energetic particles
+  - proton storms
+  - GOES
+  - forecasting
+  - machine learning
