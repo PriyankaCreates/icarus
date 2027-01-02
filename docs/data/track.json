@@ -31,11 +31,24 @@
    "in_storm": false,
    "p6": 0.0009,
    "warned6": false,
-   "outcome6": "pending",
+   "outcome6": "all clear",
    "p12": 0.0014,
    "warned12": false,
-   "outcome12": "pending",
+   "outcome12": "all clear",
    "p24": 0.0045,
+   "warned24": false,
+   "outcome24": "all clear"
+  },
+  {
+   "issued_utc": "2027-01-02T06:00Z",
+   "in_storm": false,
+   "p6": 0.0023,
+   "warned6": false,
+   "outcome6": "pending",
+   "p12": 0.004,
+   "warned12": false,
+   "outcome12": "pending",
+   "p24": 0.0116,
    "warned24": false,
    "outcome24": "pending"
   }
@@ -45,7 +58,7 @@
    "hit": 0,
    "miss": 0,
    "false alarm": 0,
-   "all clear": 2,
+   "all clear": 3,
    "pending": 1,
    "no data": 0,
    "storm in progress": 0
@@ -54,7 +67,7 @@
    "hit": 0,
    "miss": 0,
    "false alarm": 0,
-   "all clear": 2,
+   "all clear": 3,
    "pending": 1,
    "no data": 0,
    "storm in progress": 0
@@ -63,7 +76,7 @@
    "hit": 0,
    "miss": 0,
    "false alarm": 0,
-   "all clear": 2,
+   "all clear": 3,
    "pending": 1,
    "no data": 0,
    "storm in progress": 0
@@ -76,5 +89,5 @@
   "24": 0.1638
  },
  "since": "2026-12-30T13:00Z",
- "checked_through_utc": "2027-01-01T06:45Z"
+ "checked_through_utc": "2027-01-02T06:10Z"
 }

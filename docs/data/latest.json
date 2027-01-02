@@ -1,24 +1,24 @@
 {
- "issued_utc": "2027-01-01T06:00Z",
- "generated_utc": "2027-01-01T06:56Z",
+ "issued_utc": "2027-01-02T06:00Z",
+ "generated_utc": "2027-01-02T06:17Z",
  "storm_in_progress": false,
- "p10_now_pfu": 0.225,
- "max_flare_24h": "C2.0",
+ "p10_now_pfu": 0.212,
+ "max_flare_24h": "C7.3",
  "forecasts": {
   "6": {
-   "probability": 0.0009,
+   "probability": 0.0023,
    "warning": false,
    "threshold": 0.2034,
    "climatology": 0.0041
   },
   "12": {
-   "probability": 0.0014,
+   "probability": 0.004,
    "warning": false,
    "threshold": 0.1624,
    "climatology": 0.0082
   },
   "24": {
-   "probability": 0.0045,
+   "probability": 0.0116,
    "warning": false,
    "threshold": 0.1638,
    "climatology": 0.016
